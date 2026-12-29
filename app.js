@@ -36,7 +36,8 @@ const etat = (e) => e.etat === 'ok' ? '<span class="puce ok">Réservé</span>' :
 function boutons(e) {
   let s = '';
   if (e.billet) s += `<button class="act fort" data-billet="${h(e.billet)}">${ic('billet')}Billet</button>`;
-  if (e.carte) s += `<a class="act" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(e.carte)}">${ic('route')}Y aller</a>`;
+  if (e.gps) s += `<a class="act" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${encodeURIComponent(e.gps)}&navigate=yes">${ic('route')}Y aller</a>`;
+  if (e.carte) s += `<a class="act" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${encodeURIComponent(e.carte)}">${ic('route')}À pied</a>`;
   if (e.taxi) s += `<button class="act" data-taxi="${h(e.taxi)}">${ic('taxi')}Au taxi</button>`;
   if (e.tel) s += `<a class="act" href="tel:${h(e.tel.replace(/\s/g, ''))}">${ic('tel')}Appeler</a>`;
   return s ? `<div class="acts">${s}</div>` : '';
