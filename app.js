@@ -97,7 +97,7 @@ function ouEnEst(now) {
 function vueCarte() {
   const K = D.carte;
   const lieux = K.lieux.map((l, i) => `<g class="lieu" role="button" tabindex="0" data-lieu="${h(l.id)}" aria-label="${h(l.nom)}, ${h(l.sur)}"><g transform="translate(${l.x} ${l.y}) scale(${l.s})">${l.dessin}</g>
-    <g transform="translate(${l.x} ${l.y + 15})"><rect class="plaque" x="-62" width="124" height="42" rx="13"/><text class="nom" y="19">${h(l.nom)}</text><text class="quand" y="34">${h(l.court)}</text></g></g>`).join('');
+    <g transform="translate(${l.x} ${l.y + 15})"><rect class="plaque" x="-57" width="114" height="42" rx="13"/><text class="nom" y="19">${h(l.nom)}</text><text class="quand" y="34">${h(l.court)}</text></g></g>`).join('');
   return `<header class="tete"><p class="sur" id="ou"></p><h1>Carte</h1></header>
     <div class="plan"><svg id="plan" viewBox="0 0 400 ${K.h}" role="group" aria-label="Carte du voyage"><g aria-hidden="true">${K.fond}</g>
     ${K.trajets.map((t) => `<g class="tr ${t.type}" aria-hidden="true"><path class="lit" d="${t.d}"/><path class="voie" d="${t.d}"/><path class="fait" id="f-${t.id}" d="${t.d}" pathLength="1"/></g>`).join('')}
@@ -118,8 +118,8 @@ function poser(o) {
   if (m.dataset.type !== t.type) { m.innerHTML = D.carte.vehicules[t.type]; m.dataset.type = t.type; }
   if (t.type === 'avion') { const k = o.route ? 1 + .35 * Math.sin(Math.PI * p) : 1; m.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${ang}) scale(${k})`); }
   else {
-    const dx = w.x - u.x; if (Math.abs(dx) > .8 || !m.dataset.sens) m.dataset.sens = dx < 0 ? -1 : 1;
-    const g = +m.dataset.sens, pente = Math.max(-16, Math.min(16, Math.atan2(w.y - u.y, Math.abs(dx) + 2) * 180 / Math.PI));
+    const dx = w.x - u.x; if (Math.abs(dx) > 1.6 || !m.dataset.sens) m.dataset.sens = dx < 0 ? -1 : 1;
+    const g = +m.dataset.sens, max = t.type === 'train' ? 60 : 16, pente = Math.max(-max, Math.min(max, Math.atan2(w.y - u.y, Math.abs(dx) + 2) * 180 / Math.PI));
     /* Aux deux bouts, il se gare à côté du numéro pour ne rien cacher. */
     const q = Math.max(0, 1 - Math.min(p, 1 - p) / .1), [gx, gy] = lieuDe(p < .5 ? t.de : t.a).gare;
     m.setAttribute('transform', `translate(${a.x + gx * q} ${a.y - 13 * (1 - q) + gy * q}) rotate(${g * pente * (1 - q)}) scale(${g} 1)`);
