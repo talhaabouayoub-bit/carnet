@@ -1,4 +1,5 @@
 import { dechiffrer, normaliser } from './coffre.js';
+import { cinema } from './film.js';
 import { situer, reste } from './temps.js';
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), barre = $('#barre'), feuille = $('#feuille');
@@ -136,7 +137,14 @@ function direct(viser) {
   $('.film .fi').innerHTML = ic('lire'); $('.film .ft').textContent = 'Revoir le trajet';
   if (viser && o.n > 0 && t) scrollTo(0, hauteur(pt.y));
 }
-function arreter() { film = 0; }
+let cine = null;
+function arreter() { film = 0; const c = cine; cine = null; c?.(); }
+/* Le film complet, en plein écran ; version sobre si « Réduire les animations » est activé. */
+function lancer() {
+  if (calme.matches || !D.carte.film) return jouer();
+  film = 1; cine = cinema({ D, plan: $('#plan'), poser, nom: (i) => lieuDe(i).nom, types: TYPES, croix: ic('fermer'), fini: finir });
+}
+function finir() { arreter(); peindre(); direct(false); $('button.film')?.focus({ preventScroll: true }); }
 function jouer() {
   const moiF = film = Date.now() + Math.random(), L = D.carte.trajets, PAUSE = .45;
   let n = 0, s = 0, avant = 0, y = scrollY, suivre = true;
@@ -161,7 +169,7 @@ function brancherCarte(haut) {
   D.carte.reperes.forEach((r, i) => place('#r-' + i, r.trajet, r.f));
   direct(haut);
 }
-nuit.addEventListener('change', () => { if (D) peindre(); });
+nuit.addEventListener('change', () => { if (D && !cine) peindre(); });
 const ligneBillet = (id) => { const b = D.billets.find((y) => y.id === id); return `<button class="lig" data-billet="${h(id)}"><span class="pic">${ic(b.type)}</span><span class="grow"><b>${h(b.de)} → ${h(b.a)}</b><small>${h(b.date)}</small></span><span class="heure">${h(b.hd)}</span></button>`; };
 const versEtapes = (id) => `<div class="acts"><button class="act fort" data-voir="${h(id)}">${ic('route')}Voir les étapes</button></div>`;
 function lieu(id) {
@@ -217,7 +225,7 @@ async function pdf(n) {
 }
 document.addEventListener('click', (ev) => {
   const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return feuille.close(); if (!c) return; const d = c.dataset;
-  if ('film' in d) { if (film) { arreter(); direct(false); } else jouer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
+  if ('film' in d) { if (film) finir(); else lancer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
   else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) feuille.close(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf);
   else if (d.moi) { moi = d.moi; ecrire('moi', moi); feuille.close(); rendre(false); }
 });
