@@ -1,4 +1,4 @@
-const VERSION = 'carnet-e432c4153d';
+const VERSION = 'carnet-65a1bdf462';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'film.js', 'coffre.js', 'temps.js', 'contenu.bin', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 /* Le cache est commun à tout le site : n'effacer que les siens. */
