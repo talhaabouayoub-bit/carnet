@@ -18,6 +18,7 @@ const T = {
   copie: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a4 4 0 0 0 0-8H9a3 3 0 0 1 0-6h7"/>',
   boussole: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  carte: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', lire: '<path d="M8 5v14l11-7z"/>', stop: '<path d="M7 7h10v10H7z"/>',
   liste: '<path d="m4 6 1.5 1.5L8 5M4 13l1.5 1.5L8 12M4 20l1.5 1.5L8 19M12 6h8M12 13h8M12 20h8"/>',
   reglage: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', fermer: '<path d="M6 6l12 12M18 6 6 18"/>', pdf: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
 };
@@ -81,14 +82,110 @@ function vueFaire() {
     ${g(D.afaire, 'Avant le départ')}${g(D.valise, 'À prendre avec soi')}<div class="carte info"><h3>Taille de la valise</h3><p>${h(D.bagages)}</p></div>
     <p class="pied">Les cases cochées restent sur ce téléphone.</p>`;
 }
-const VUES = { now: ['Maintenant', 'boussole', vueNow], voyage: ['Voyage', 'route', vueVoyage], billets: ['Billets', 'billet', vueBillets], faire: ['À préparer', 'liste', vueFaire] };
+/* ---------- Carte ---------- */
+const nuit = matchMedia('(prefers-color-scheme:dark)'), calme = matchMedia('(prefers-reduced-motion:reduce)');
+const TYPES = { bus: 'Bus', avion: 'Avion', train: 'Train', taxi: 'Taxi' };
+let film = 0;
+const lieuDe = (id) => D.carte.lieux.find((l) => l.id === id), etapeDe = (id) => E.find((e) => e.id === id);
+/* Où en est le voyage d'après l'horaire : trajet n (0 = premier), part faite p, en route ou à l'arrêt. */
+function ouEnEst(now) {
+  const L = D.carte.trajets, n = L.findIndex((t) => Date.parse(etapeDe(t.t1).t) > now);
+  if (n < 0) return { n: L.length, p: 0, route: false };
+  const a = Date.parse(etapeDe(L[n].t0).t), b = Date.parse(etapeDe(L[n].t1).t);
+  return { n, p: Math.max(0, (now - a) / (b - a)), route: now >= a };
+}
+function vueCarte() {
+  const K = D.carte;
+  const lieux = K.lieux.map((l, i) => `<g class="lieu" role="button" tabindex="0" data-lieu="${h(l.id)}" aria-label="${h(l.nom)}, ${h(l.sur)}"><g transform="translate(${l.x} ${l.y}) scale(${l.s})">${l.dessin}</g>
+    <g transform="translate(${l.x} ${l.y + 15})"><rect class="plaque" x="-62" width="124" height="42" rx="13"/><text class="nom" y="19">${h(l.nom)}</text><text class="quand" y="34">${h(l.court)}</text></g></g>`).join('');
+  return `<header class="tete"><p class="sur" id="ou"></p><h1>Carte</h1></header>
+    <div class="plan"><svg id="plan" viewBox="0 0 400 ${K.h}" role="group" aria-label="Carte du voyage"><g aria-hidden="true">${K.fond}</g>
+    ${K.trajets.map((t) => `<g class="tr ${t.type}" aria-hidden="true"><path class="lit" d="${t.d}"/><path class="voie" d="${t.d}"/><path class="fait" id="f-${t.id}" d="${t.d}" pathLength="1"/></g>`).join('')}
+    ${lieux}<g aria-hidden="true">${K.nuages}</g>
+    ${K.trajets.map((t) => `<g class="past" id="p-${t.id}" role="button" tabindex="0" data-trajet="${t.id}" aria-label="${TYPES[t.type]}, ${h(lieuDe(t.de).nom)} vers ${h(lieuDe(t.a).nom)}, ${h(t.jour)}"><rect class="zone" x="-46" y="-22" width="92" height="44"/><rect class="fondp" x="-40" y="-14" width="80" height="28" rx="14"/><g transform="translate(-34 -9) scale(.76)">${T[t.type]}</g><text x="11" y="4.6">${h(t.jour)}</text></g>`).join('')}
+    ${K.reperes.map((r, i) => `<g class="past rep" id="r-${i}" role="button" tabindex="0" data-repere="${i}" aria-label="${h(r.titre)}"><circle r="6.5"/><g transform="translate(${r.dx} ${r.dy})"><rect class="zone" x="-40" y="-20" width="80" height="42"/><rect class="fondp" x="-30" y="-13" width="60" height="26" rx="13"/><text y="4.6">${h(r.nom)}</text></g></g>`).join('')}
+    ${K.lieux.map((l, i) => `<g class="num" id="n-${l.id}" transform="translate(${l.n[0]} ${l.n[1]})" aria-hidden="true"><circle class="halo" r="14"/><circle class="rondn" r="13"/><text y="5.2">${i + 1}</text></g>`).join('')}
+    <g id="mobile" aria-hidden="true"></g></svg></div>
+    <button class="film" data-film><span class="fi"></span><span class="ft" aria-live="polite"></span></button><p class="pied">Position calculée d'après l'horaire prévu, sans GPS. Touche un lieu ou un trajet pour le détail.</p>`;
+}
+const peindre = () => { const s = $('#plan'); if (s) for (const [k, v] of Object.entries(D.carte.couleurs)) s.style.setProperty('--c-' + k, v[nuit.matches ? 1 : 0]); };
+/* Place le véhicule et dore le chemin ; rend sa position dans le dessin. */
+function poser(o) {
+  const L = D.carte.trajets, m = $('#mobile'), fin = o.n >= L.length, t = L[Math.min(o.n, L.length - 1)], p = fin ? 1 : o.p;
+  L.forEach((x, i) => { const f = $('#f-' + x.id), v = i < o.n ? 1 : i === o.n ? p : 0; f.style.strokeDasharray = v >= 1 ? 'none' : `${v} 2`; f.style.visibility = v > 0 ? 'visible' : 'hidden'; });
+  const ch = $('#f-' + t.id), l = ch.getTotalLength(), k0 = t.type === 'avion' ? 46 : 0, ou = k0 + (l - 2 * k0) * p, a = ch.getPointAtLength(ou), u = ch.getPointAtLength(Math.max(0, ou - 3)), w = ch.getPointAtLength(Math.min(l, ou + 3));
+  const ang = Math.atan2(w.y - u.y, w.x - u.x) * 180 / Math.PI;
+  if (m.dataset.type !== t.type) { m.innerHTML = D.carte.vehicules[t.type]; m.dataset.type = t.type; }
+  if (t.type === 'avion') { const k = o.route ? 1 + .35 * Math.sin(Math.PI * p) : 1; m.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${ang}) scale(${k})`); }
+  else {
+    const dx = w.x - u.x; if (Math.abs(dx) > .8 || !m.dataset.sens) m.dataset.sens = dx < 0 ? -1 : 1;
+    const g = +m.dataset.sens, pente = Math.max(-16, Math.min(16, Math.atan2(w.y - u.y, Math.abs(dx) + 2) * 180 / Math.PI));
+    /* Aux deux bouts, il se gare à côté du numéro pour ne rien cacher. */
+    const q = Math.max(0, 1 - Math.min(p, 1 - p) / .1), [gx, gy] = lieuDe(p < .5 ? t.de : t.a).gare;
+    m.setAttribute('transform', `translate(${a.x + gx * q} ${a.y - 13 * (1 - q) + gy * q}) rotate(${g * pente * (1 - q)}) scale(${g} 1)`);
+  }
+  m.classList.toggle('arret', !o.route);
+  const ici = o.route ? null : fin ? t.a : t.de, vus = new Set(L.slice(0, o.n).flatMap((x) => [x.de, x.a])); if (o.route) vus.add(t.de);
+  for (const x of D.carte.lieux) $('#n-' + x.id).setAttribute('class', `num${vus.has(x.id) ? ' vu' : ''}${ici === x.id ? ' ici' : ''}`);
+  return a;
+}
+const hauteur = (y) => { const b = $('#plan').getBoundingClientRect(); return b.top + scrollY + y * b.width / 400 - innerHeight * .45; };
+function direct(viser) {
+  const o = ouEnEst(Date.now()), L = D.carte.trajets, t = L[o.n], pt = poser(o);
+  $('#ou').textContent = !t ? 'Voyage terminé' : o.route ? `En route vers ${lieuDe(t.a).nom}, arrivée à ${etapeDe(t.t1).h}` : o.n === 0 ? `Départ : ${etapeDe(t.t0).jour}, ${etapeDe(t.t0).h}` : `À ${lieuDe(t.de).nom}. Prochain trajet : ${etapeDe(t.t0).jour}, ${etapeDe(t.t0).h}`;
+  $('.film .fi').innerHTML = ic('lire'); $('.film .ft').textContent = 'Revoir le trajet';
+  if (viser && o.n > 0 && t) scrollTo(0, hauteur(pt.y));
+}
+function arreter() { film = 0; }
+function jouer() {
+  const moiF = film = Date.now() + Math.random(), L = D.carte.trajets, PAUSE = .45;
+  let n = 0, s = 0, avant = 0, y = scrollY, suivre = true;
+  const lache = () => { suivre = false; }; for (const k of ['wheel', 'touchmove']) addEventListener(k, lache, { once: true, passive: true });
+  const legende = () => { const t = L[n]; $('.film .ft').textContent = `${t.jour} · ${TYPES[t.type]} vers ${lieuDe(t.a).nom}`; };
+  $('.film .fi').innerHTML = ic('stop'); legende();
+  const pas = (ts) => {
+    if (film !== moiF || !$('#plan')) { removeEventListener('wheel', lache); removeEventListener('touchmove', lache); return; }
+    const dt = avant ? Math.min(.05, (ts - avant) / 1000) : 0; avant = ts; s += dt;
+    const t = L[n], q = Math.min(1, s / t.s), p = calme.matches ? 1 : q * q * (3 - 2 * q), pt = poser({ n, p, route: q < 1 });
+    if (q >= 1) { for (const x of D.carte.lieux) $('#n-' + x.id).classList.toggle('ici', x.id === t.a); }
+    if (suivre) { const but = hauteur(pt.y), max = document.documentElement.scrollHeight - innerHeight; y += (Math.max(0, Math.min(max, but)) - y) * (calme.matches ? 1 : 1 - Math.exp(-dt * 5)); scrollTo(0, y); }
+    if (s >= t.s + PAUSE) { n++; s = 0; if (n >= L.length) { arreter(); direct(false); return; } legende(); }
+    requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+function brancherCarte(haut) {
+  peindre();
+  const place = (id, ch, f) => { const c = $('#f-' + ch), a = c.getPointAtLength(c.getTotalLength() * f); $(id).setAttribute('transform', `translate(${a.x} ${a.y})`); };
+  for (const t of D.carte.trajets) place('#p-' + t.id, t.id, t.b);
+  D.carte.reperes.forEach((r, i) => place('#r-' + i, r.trajet, r.f));
+  direct(haut);
+}
+nuit.addEventListener('change', () => { if (D) peindre(); });
+const ligneBillet = (id) => { const b = D.billets.find((y) => y.id === id); return `<button class="lig" data-billet="${h(id)}"><span class="pic">${ic(b.type)}</span><span class="grow"><b>${h(b.de)} → ${h(b.a)}</b><small>${h(b.date)}</small></span><span class="heure">${h(b.hd)}</span></button>`; };
+const versEtapes = (id) => `<div class="acts"><button class="act fort" data-voir="${h(id)}">${ic('route')}Voir les étapes</button></div>`;
+function lieu(id) {
+  const l = lieuDe(id), x = D.hotels.find((y) => y.id === l.hotel);
+  ouvrir(`<p class="sur">${h(l.sur)}</p><h1>${h(l.nom)}</h1><p class="note">${h(l.texte)}</p>${versEtapes(l.voir)}
+    ${x ? `<h2>Hôtel</h2><div class="carte hot"><p class="hh">${h(x.dates)} ${etat(x)}</p><h3>${h(x.titre)}</h3><p class="note">${h(x.note)}</p>${refs(x)}${boutons(x)}</div>` : ''}
+    <h2>${l.billets.length > 1 ? 'Billets au départ' : 'Billet au départ'}</h2><div class="carte">${l.billets.map(ligneBillet).join('')}</div>`);
+}
+function trajet(id) {
+  const t = D.carte.trajets.find((y) => y.id === id); if (D.billets.some((b) => b.id === id)) return billet(id);
+  const e = etapeDe(t.etape); ouvrir(`<p class="sur">${h(e.jour)}, ${h(e.h)}</p><h1>${h(e.titre)}</h1><p class="hh">${etat(e)}</p><p class="note">${h(e.note)}</p>${boutons(e)}${versEtapes(e.id)}`);
+}
+function repere(i) { const r = D.carte.reperes[i]; ouvrir(`<p class="sur">${h(r.sur)}</p><h1>${h(r.titre)}</h1><p class="note">${h(r.texte)}</p>${versEtapes(r.voir)}`); }
+
+const VUES = { now: ['Maintenant', 'boussole', vueNow], voyage: ['Voyage', 'route', vueVoyage], carte: ['Carte', 'carte', vueCarte], billets: ['Billets', 'billet', vueBillets], faire: ['À préparer', 'liste', vueFaire] };
 function rendre(haut = true) {
+  arreter();
   app.innerHTML = `<button class="profil" data-profil aria-label="Profil et réglages">${ic('reglage')}<span>${h(D.personnes[moi])}</span></button>` + VUES[onglet][2]();
   app.className = 'v-' + onglet; barre.hidden = false;
   barre.innerHTML = Object.entries(VUES).map(([k, v]) => `<button data-onglet="${k}" ${k === onglet ? 'aria-current="page"' : ''}>${ic(v[1])}<span>${v[0]}</span></button>`).join('');
   if (haut) scrollTo(0, 0);
+  if (onglet === 'carte') brancherCarte(haut);
 }
-function voir(id) { onglet = 'voyage'; rendre(); const n = document.getElementById('e-' + id); n?.scrollIntoView({ block: 'center' }); n?.classList.add('flash'); }
+function voir(id) { if (feuille.open) feuille.close(); onglet = 'voyage'; rendre(); const n = document.getElementById('e-' + id); n?.scrollIntoView({ block: 'center' }); n?.classList.add('flash'); }
 
 const x = `<button class="x" data-fermer aria-label="Fermer">${ic('fermer')}</button>`;
 let veille;
@@ -119,11 +216,12 @@ async function pdf(n) {
   const u = URL.createObjectURL(fi), a = Object.assign(document.createElement('a'), { href: u, download: n }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 document.addEventListener('click', (ev) => {
-  const c = ev.target.closest('button'); if (ev.target === feuille) return feuille.close(); if (!c) return; const d = c.dataset;
-  if (d.onglet) { onglet = d.onglet; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
+  const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return feuille.close(); if (!c) return; const d = c.dataset;
+  if ('film' in d) { if (film) { arreter(); direct(false); } else jouer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
   else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) feuille.close(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf);
   else if (d.moi) { moi = d.moi; ecrire('moi', moi); feuille.close(); rendre(false); }
 });
+document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('g[role=button]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 document.addEventListener('change', (ev) => { const i = ev.target.dataset?.id; if (i) { ecrire('ok.' + i, ev.target.checked ? '1' : '0'); const y = scrollY; rendre(false); scrollTo(0, y); $(`[data-id="${CSS.escape(i)}"]`)?.focus({ preventScroll: true }); } });
 feuille.addEventListener('close', () => { veille?.release(); veille = null; });
 
@@ -141,7 +239,7 @@ async function deverrouiller(c) {
   E = D.jours.flatMap((j) => j.etapes.map((e) => ({ jour: j.court, ...e })));
   if (!D.personnes[moi]) moi = Object.keys(D.personnes)[0]; ecrire('moi', moi);
   rendre();
-  setInterval(() => { if (onglet === 'now' && !document.hidden && !feuille.open) rendre(false); }, 20000);
+  setInterval(() => { if (onglet === 'now' && !document.hidden && !feuille.open) rendre(false); else if (onglet === 'carte' && !document.hidden && !film) direct(false); }, 20000);
 }
 const q = new URLSearchParams(location.hash.slice(1));
 moi = q.get('p') || lire('moi'); const c0 = q.get('c') || lire('code');
@@ -150,6 +248,6 @@ addEventListener('hashchange', () => location.reload());
 
 if ('serviceWorker' in navigator) {
   const deja = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then((r) => document.addEventListener('visibilitychange', () => { if (!document.hidden) { r.update().catch(() => {}); if (D && onglet === 'now') rendre(false); } })).catch(() => {});
+  navigator.serviceWorker.register('sw.js').then((r) => document.addEventListener('visibilitychange', () => { if (!document.hidden) { r.update().catch(() => {}); if (D && onglet === 'now') rendre(false); else if (D && onglet === 'carte' && !film) direct(false); } })).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (deja && !prevenu) { prevenu = true; bulle('Programme mis à jour', { t: 'Afficher', f: () => location.reload() }); } });
 }
