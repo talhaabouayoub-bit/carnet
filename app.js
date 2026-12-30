@@ -42,7 +42,8 @@ function boutons(e) {
   if (e.carte) s += `<a class="act" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${encodeURIComponent(e.carte)}">${ic('route')}À pied</a>`;
   if (e.taxi) s += `<button class="act" data-taxi="${h(e.taxi)}">${ic('taxi')}Au taxi</button>`;
   if (e.tel) s += `<a class="act" href="tel:${h(e.tel.replace(/\s/g, ''))}">${ic('tel')}Appeler</a>`;
-  return s ? `<div class="acts">${s}</div>` : '';
+  const ph = e.photo && D.fichiers[e.photo] ? `<p class="contact"><img alt="Photo du chauffeur" src="${D.fichiers[e.photo]}"><bdi>${h(e.contact)}</bdi></p>` : '';
+  return ph + (s ? `<div class="acts">${s}</div>` : '');
 }
 const refs = (e) => !e.refs ? '' : `<div class="refs">${[...e.refs].sort((a, b) => (b.p === moi) - (a.p === moi)).map((r) =>
   `<button data-copie="${h(r.v)}" class="${r.p === moi ? 'moi' : ''}"><small>${h(r.p ? D.personnes[r.p] : r.l)}</small><b>${h(r.v)}</b>${ic('copie')}</button>`).join('')}</div>`;
