@@ -40,6 +40,7 @@ function boutons(e) {
   if (e.billet) s += `<button class="act fort" data-billet="${h(e.billet)}">${ic('billet')}Billet</button>`;
   if (e.gps) s += `<a class="act" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${encodeURIComponent(e.gps)}&navigate=yes">${ic('route')}Y aller</a>`;
   if (e.carte) s += `<a class="act" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${encodeURIComponent(e.carte)}">${ic('route')}À pied</a>`;
+  if (e.montrer) s += `<button class="act fort" data-taxi="${h(e.montrer)}">${ic('lieu')}${h(D.taxis[e.montrer].bouton)}</button>`;
   if (e.taxi) s += `<button class="act" data-taxi="${h(e.taxi)}">${ic('taxi')}Au taxi</button>`;
   if (e.tel) s += `<a class="act" href="tel:${h(e.tel.replace(/\s/g, ''))}">${ic('tel')}Appeler</a>`;
   const ph = e.photo && D.fichiers[e.photo] ? `<p class="contact"><img alt="Photo du chauffeur" src="${D.fichiers[e.photo]}"><bdi>${h(e.contact)}</bdi></p>` : '';
@@ -211,7 +212,7 @@ function billet(id, p = moi) {
 }
 function taxi(id) {
   const t = D.taxis[id];
-  ouvrir(`<p class="sur">À montrer au chauffeur</p><p class="ar" lang="ar" dir="rtl">${h(t.ar)}</p><p class="en">${h(t.en)}</p><p class="note">${h(t.fr)}</p>${t.tel ? `<div class="acts"><a class="act fort" href="tel:${h(t.tel.replace(/\s/g, ''))}">${ic('tel')}${h(t.tel)}</a></div>` : ''}`, 'taxi');
+  ouvrir(`<p class="sur">${h(t.titre || 'À montrer au chauffeur')}</p><p class="ar" lang="ar" dir="rtl">${h(t.ar)}</p><p class="en">${h(t.en)}</p><p class="note">${h(t.fr)}</p>${t.tel ? `<div class="acts"><a class="act fort" href="tel:${h(t.tel.replace(/\s/g, ''))}">${ic('tel')}${h(t.tel)}</a></div>` : ''}`, 'taxi');
 }
 function profil() {
   ouvrir(`<h1>Je suis</h1><div class="seg">${Object.entries(D.personnes).map(([k, n]) => `<button data-moi="${k}" aria-pressed="${k === moi}">${h(n)}</button>`).join('')}</div>
