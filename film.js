@@ -40,16 +40,17 @@ function creer(X) {
     for (let a = 0; a < 6; a++) { const z = k(q, .45 + a * .05, .4); if (z > 0 && z < 1) { const r = 15 + z * 9, an = a * 1.05 + .4; s += G(`translate(${Math.cos(an) * r} ${-24 + Math.sin(an) * r}) scale(${Math.sin(z * 3.14)})`, P('M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z', '#d9a94a')); } }
     return s;
   }
-  /* Le retour à contrecœur : dos rond et bras ballants, puis en boule, puis à plat dos. Tourné vers la droite. */
+  /* Le retour à contrecœur : dos rond et bras ballants, puis à plat ventre, puis assis. Tourné vers la droite. */
   const tete = (i, x, y, a = 0) => G(`translate(${x} ${y}) rotate(${a})`, `<circle r="7" fill="#fffaf0" stroke="${LUI[i].t}" stroke-width="${TRAIT}"/>` + P('M-8.4 -2.2C-8.4 -11 -3.6 -12.2 0 -12.2C3.6 -12.2 8.4 -11 8.4 -2.2Z', LUI[i].bonnet) + `<rect x="-9" y="-4.6" width="18" height="4" rx="2" fill="${LUI[i].echarpe}"/>` + C(0, -13.2, 2.4, LUI[i].echarpe));
-  function abattu(i, t, marche) {
+  function abattu(i, t, marche, tombe) {
     const c = LUI[i], s = marche ? Math.sin(t * 6) : .25, bal = Math.sin(t * 3) * 4;
     const jambes = [s, -s].map((x) => { const [a, b1, d, f] = J(8, x * .6, .25 + Math.max(0, -x) * .7); return L(`M0 -16L${a} ${-16 + b1}L${d} ${-16 + f}`, c.t, TRAIT); }).join('');
     const bras = [0, 1].map((j) => { const z = bal * (j ? 1 : -.8); return L(`M${8 + j} -27L${9 + j * 2 + z * .5} -17L${10 + j * 2 + z} -6`, c.t, TRAIT); });
-    return E(3, .8, 11, 1.8, '#1b3a30', .18) + G(`rotate(${Math.sin(t * 3) * 5})`, jambes + bras[0] + L('M0 -17Q-4 -27 7 -28.5', c.veste, 8) + L('M8 -29L12 -29', c.echarpe, 5) + bras[1] + tete(i, 16, -27 + Math.sin(t * 6) * .8, 38));
+    return (tombe ? '' : E(3, .8, 11, 1.8, '#1b3a30', .18)) + G(`rotate(${Math.sin(t * 3) * 5})`, jambes + bras[0] + L('M0 -17Q-4 -27 7 -28.5', c.veste, 8) + L('M8 -29L12 -29', c.echarpe, 5) + bras[1] + tete(i, 16, -27 + Math.sin(t * 6) * .8, 38));
   }
-  const boule = (i, t, a) => { const c = LUI[i], z = Math.sin(t * 17) * 3; return G(`rotate(${a})`, L(`M-5 6L5 ${9 + z * .4}L${11 + z} 13M-5 6L2 13L${-6 - z} 15`, c.t, TRAIT) + L('M-5 5Q-10 -5 0 -8', c.veste, 8) + L(`M0 -7L9 ${2 + z}L15 ${5 - z}M-2 -7L-9 ${-13 + z}L${-14 + z} -15`, c.t, TRAIT) + tete(i, 7, -10, 50)); };
-  const aplat = (i, t) => { const c = LUI[i], j = (d) => Math.max(0, Math.sin(t * 13 + d)); return E(0, .8, 24, 1.8, '#1b3a30', .18) + [0, 3.14].map((d) => L(`M8 -4L${15 - j(d) * 2} ${-6 - j(d) * 8}L${23 - j(d) * 5} ${-2 - j(d) * 13}`, c.t, TRAIT)).join('') + L('M-9 -4.4H7', c.veste, 8) + [0, 3.14].map((d) => L(`M-7 -5L${-3 + d} ${-9 - j(d + 1.5) * 5}L${1 + d * 2} ${-2 - j(d + 1.5) * 15}`, c.t, TRAIT)).join('') + tete(i, -19, -7, -80 + Math.sin(t * 9) * 12); };
+  /* À plat ventre, le nez par terre, tête à gauche ; pied : petit sursaut. Puis assis, tête basse, les bras autour des genoux. */
+  const surLeNez = (i, pied) => { const c = LUI[i]; return E(-2, .8, 27, 1.8, '#1b3a30', .18) + L('M-8 -4L-17 -1L-31 -.6', c.t, TRAIT) + L(`M8 -5L16 -2L25 -1M8 -5L16 ${-3 - pied * 3}L${24 - pied * 4} ${-1.4 - pied * 9}`, c.t, TRAIT) + L('M-9 -4.6Q0 -8 8 -5.4', c.veste, 8) + L('M-13 -5L-11 -5', c.echarpe, 5) + tete(i, -20, -7, -100) + L('M-6 -5L-1 -1L6 -.6', c.t, TRAIT); };
+  const assisTriste = (i, t, l = 1) => { const c = LUI[i], z = Math.sin(t * 2.2), g = 3 + 10 * l; return E(-5, .8, 16, 1.8, '#1b3a30', .18) + L(`M0 -3L-9 ${-g}L${-20 + 6 * l} -.4M1 -3L-6 ${1 - g}L${-16 + 6 * l} -.4`, c.t, TRAIT) + G(`translate(0 -4) rotate(${-62 * (1 - l)}) translate(0 4)`, L(`M1 -5Q6 -14 -1 ${-20 - z * .5}`, c.veste, 8) + L(`M-3 ${-22 - z * .5}L-6 ${-22 - z * .5}`, c.echarpe, 5) + tete(i, -11, -23 + z * .7, -38 + z * 2) + L(`M-1 ${-18 - z * .4}L-5 -9L-14 -8`, c.t, TRAIT)); };
   const casquette = P('M-7.4 -42C-7.4 -49.6 -3 -50 0 -50C3 -50 7.4 -49.6 7.4 -42Z', '#1f8a5b') + L('M5 -42.2H13', '#14604a', 2);
   const VC = ['#14604a', '#d9a94a', '#c26e4c'], valise = (i) => [0, 1, 2].map(() => '').join('') + L('M-2.6 -16.4V-20.4H2.6V-16.4', '#5f6b65', 1.3) + `<rect x="-6" y="-16.6" width="12" height="15" rx="2.4" fill="${VC[i]}"/>` + L('M-2.6 -14V-4M2.6 -14V-4', '#ffffff66', 1.1) + C(-3.6, -1, 1.2, '#26302c') + C(3.6, -1, 1.2, '#26302c');
   function valises(t, [px, py], lieux, y, retour = 0) {
@@ -105,7 +106,11 @@ function creer(X) {
         s += quai(285, y, 116, Math.min(e(k(t, 0, .4)), 1 - e(k(t, 10.8, .4)))) + valises(t - .6, P0, [236, 250, 264], y, r);
         const as = soir > .5; if (soir > 0) s += G(`translate(308 ${y})`, P('M-15 0L-11 -4H11L15 0Z', '#c26e4c') + L('M-12 -1.4H12', '#f3ddb0', .9) + E(-2, -4, 6, 1.8, '#fffaf0') + [[-5, -5], [-2, -5.4], [1, -5], [-3.4, -6.6], [-.6, -6.8]].map(([a, d]) => E(a, d, 1.7, 1.2, '#6b3f22')).join('') + `<rect x="6.4" y="-9.4" width="4" height="6" rx=".8" fill="#bfe3ea"/>`, soir);
         return s + [0, 1].map((i) => { const q = e(k(t, 2.1 + i * .3, .8)), h = k(t, 6.7 + i * .4, 2.3), bouche = (Math.sin(t * 4.4 + i * 1.7) + 1) / 2; return venir(...P0, X[i], y, q, r, flip(0, 0, q < 1 || r > 0 ? homme(i, { pas: t, tenue: r > 0 ? 'blanc' : 'ville' }) : as ? homme(i, { assis: 1, bras: 'mange', loin: bouche }) : drape(i, h), i && as ? -1 : 1)); }).join(''); } },
-    s5: { saut: 1, d: 5.2, cam: [326, 1600, 1.8], legende: (t) => t < 2.6 ? X.s5[0] : X.s5[1], f(t) { const r = e(k(t, 4.4, .5)); return quai(340, 1654, 112, Math.min(e(k(t, 0, .4)), 1 - e(k(t, 4.8, .4)))) + valises(t - .6, [366, 1600], [360, 374, 388], 1654, r) + [0, 1].map((i) => { const q = e(k(t, 1.8 + i * .25, .8)); return venir(352, 1602, 300 + i * 26, 1654, q, r, homme(i, { tenue: 'blanc', pas: q < 1 || r > 0 ? t : 0, bras: q < 1 || r > 0 ? 'bas' : 'leve' })); }).join(''); } },
+    /* Le train repart, les jours passent (la nuit), puis un taxi vient les chercher : ils ne remontent pas dans le train. bascule : véhicule du trajet suivant. */
+    s5: { saut: 1, d: 8.6, cam: [326, 1600, 1.8], bascule: 4.8, legende: (t) => t < 2.6 ? X.s5[0] : t < 4.8 ? X.s5[1] : X.s5[2],
+      mobile: (t) => t < 4.8 ? [110 * k(t, 3, 1.1) ** 2, 1 - k(t, 3.7, .4)] : [110 * (1 - e(k(t, 5.3, 1))), k(t, 5.3, .3)],
+      f(t) { const r = e(k(t, 7.2, .6)), nuit = Math.min(e(k(t, 4.2, .5)), 1 - e(k(t, 4.9, .5))), apres = t > 4.8;
+        return quai(340, 1654, 112, Math.min(e(k(t, 0, .4)), 1 - e(k(t, 8, .4)))) + valises(t - .6, [366, 1600], [360, 374, 388], 1654, e(k(t, 6.7, .6))) + [0, 1].map((i) => { const q = e(k(t, 1.8 + i * .25, .8)), va = q < 1 || r > 0; return venir(352, 1602, 300 + i * 26, 1654, q, r, homme(i, { tenue: apres ? 'ville' : 'blanc', pas: va ? t : 0, bras: va ? (apres ? '' : 'bas') : apres ? 'bas' : 'leve' })); }).join('') + nuitSur(326, 1600, nuit); } },
     s6: { d: 4.4, cam: [100, 1494, 2], legende: (t) => t < 3.2 ? X.s6[0] : X.s6[1], secoue: (t) => tut(t, 1.4) + tut(t, 2.2),
       f(t) { const q = t < 1.5 ? .5 * e(k(t, .1, 1.4)) : t < 2.9 ? .5 : .5 + .5 * e(k(t, 2.9, 1.3)), bouge = t < 1.5 || t > 2.9; return G(`translate(${146 - 88 * q} ${1474 + 6 * q}) scale(-1 1)`, chameau(t, bouge), Math.min(k(t, 0, .3), 1 - k(t, 4, .3))) + crie(136, 1532, 'TUT TUT', Math.max(pop(t, 1.4, .45), pop(t, 2.2, .45))) + crie(70, 1418, '…', pop(t, 1.85, .9)); } },
     s7: { d: 9.8, cam: [232, 286, 2.05], legende: (t) => t < 1.7 ? X.s7[0] : t < 3.3 ? X.s7[1] : t < 5.3 ? X.s7[2] : X.s7[3], secoue: (t) => t > 9.15 && t < 9.6 ? -1.6 * Math.sin((t - 9.15) / .45 * 3.14) : 0,
@@ -125,14 +130,14 @@ function creer(X) {
         const u = k(t, 3.35, .5); if (u > 0 && u < 1) for (let i = 0; i < 9; i++) { const a = i * .7; s += G(`translate(${241 + Math.cos(a) * 26 * u} ${y - 26 + Math.sin(a) * 26 * u + 22 * u * u}) rotate(${u * 300 + i * 40})`, P('M-3 -2L3 -3L2 3Z', '#d8f1f8'), 1 - u); }
         for (let i = 0; i < 54; i++) { const a = (i * 73.13) % 1 + (i * 37 % 200), v = 24 + (i * 17) % 22; s += C(132 + a + Math.sin(t * 1.6 + i) * 5, 190 + ((i * 53.7 + v * t) % 190), .9 + (i % 3) * .5, '#ffffff').replace('/>', ` opacity="${.92 * o}"/>`); }
         return s + crie(241, y - 62, 'GLAGLA', pop(t, 2.05, .9)) + crie(196, y - 62, 'HNNN !', pop(t, 5.5, .5)) + crie(246, y - 62, 'ALLEZ !', pop(t, 6.9, .9)); } },
-    s8: { d: 10.8, cam: [168, 430, 1.95], legende: (t) => t < 4.9 ? X.s8[0] : X.s8[1], secoue: (t) => t > 5.4 && t < 5.7 ? Math.sin((t - 5.4) / .3 * 3.14) : 0,
+    s8: { d: 16.8, cam: [168, 430, 1.95], legende: (t) => t < 8.5 ? X.s8[0] : X.s8[1], secoue: (t) => t > 8.5 && t < 8.8 ? Math.sin((t - 8.5) / .3 * 3.14) : 0,
       f(t) { const y = 484, q0 = [200, 402], hiver = { veste: 1, echarpe: 1, bonnet: 1, vent: t }; let s = G(`translate(252 ${y})`, valise(0), k(t, 1, .3)) + G(`translate(265 ${y})`, valise(2), k(t, 1.1, .3));
-        const qa = e(k(t, .2, .7)); s += venir(...q0, 233, y, qa, 0, homme(1, { ...hiver, pas: qa < 1 ? t : 0, bras: t > 8.6 ? 'froid' : 'bas' }));
+        const qa = e(k(t, .2, .7)); s += venir(...q0, 233, y, qa, 0, homme(1, { ...hiver, pas: qa < 1 ? t : 0, bras: 'bas' }));
         const q = e(k(t, .7, .7)); let x;
-        if (t < 4.9) { x = 204 - 78 * k(t, 1.4, 2.9); s += venir(...q0, x + (t > 4.4 ? Math.sin(t * 70) * .8 : 0), y, q, 0, flip(0, 0, abattu(0, t, t < 4.3), -1)); }
-        else if (t < 8.2) { const v = k(t, 4.9, .5); x = 126 - 16 * v + 88 * e(k(t, 5.4, 1)) - 88 * e(k(t, 6.4, 1)) + 50 * e(k(t, 7.4, .8)); s += E(x, y + .8, 14, 1.8, '#1b3a30', .18) + poussiere(108, y, k(t, 5.4, .6)) + poussiere(190, y, k(t, 6.3, .6)) + poussiere(108, y, k(t, 7.3, .6)) + G(`translate(${x} ${y - 15 - 24 * Math.sin(v * 3.14)})`, boule(0, t, (x - 110) / 15 * 57.3)); }
-        else { x = 160; s += G(`translate(${x} ${y})`, aplat(0, t)); }
-        return s + crie(x, y - 56, 'PFFF…', pop(t, 2.3, 1.1)) + crie(126, y - 56, 'NOOON !', pop(t, 4.4, 1)) + crie(233, y - 64, '…', pop(t, 6.5, 1.2)) + crie(Math.max(122, Math.min(168, x)), y - 46, "KHALOUNI N'MOUT !", pop(t, 5.6, 4.7)); } },
+        /* Six secondes à traîner les pieds, dos courbé, avec un demi-tour ; il tombe raide sur le nez, puis s'assoit, déprimé. */
+        if (t < 8.5) { x = 204 - 90 * k(t, 1.4, 3.6) + 40 * k(t, 5.1, 2.3); const c = k(t, 8.05, .45), sens = -Math.cos(k(t, 4.95, .3) * 3.14); s += venir(...q0, x, y, q, 0, flip(0, 0, G(`rotate(${60 * c * c})`, abattu(0, t, t < 7.4, c > 0)), (sens < 0 ? -1 : 1) * Math.max(.3, Math.abs(sens)))) + (c > 0 ? E(x + 14 * c, y + .8, 11 + 14 * c, 1.8, '#1b3a30', .18) : ''); }
+        else { x = 172; s += poussiere(172, y, k(t, 8.5, .7)) + poussiere(188, y, k(t, 8.55, .7)); const l = e(k(t, 11.3, .7)); s += flip(x - 4 * l, y, t < 11.3 ? surLeNez(0, Math.sin(k(t, 9.9, .5) * 3.14)) : assisTriste(0, t, l), -1); }
+        return s + crie(x, y - 56, 'PFFF…', Math.max(pop(t, 2.4, 1.3), pop(t, 6, 1.3))) + crie(233, y - 64, '…', Math.max(pop(t, 9.7, 1.4), pop(t, 13.4, 1.6))) + G(`translate(157 ${y - 50}) scale(1.25)`, crie(0, 0, "KHALOUNI N'MOUT !", pop(t, 8.95, 7.6))); } },
     /* L'ami au volant : on descend, un check, et on s'en va. */
     s9: { d: 4.6, cam: [116, 1438, 2], legende: () => X.s9[0],
       f(t) { const y = 1494, P0 = [104, 1400], o = 1 - k(t, 3.9, .5), coup = 1.95, va = t > 2.5, serre = t > 1.5 && t < 2.4, check = { bras: 'check', main: 0, recul: 7 * b(Math.abs(t - coup) / .25) };
@@ -160,7 +165,7 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
   const past = [...plan.querySelectorAll('.past')];
 
   /* Déroulé : morceaux { d, f(q, t) }. */
-  const M = [], met = (d, f, plus) => M.push({ d, f, ...plus }), joue = (id, o) => { const s = Z[id]; met(s.d, (q, t) => ({ ...o, sc: s, t, tx: s.legende(t), w: Math.min(adoucir(t / .6), adoucir((s.d - t) / .6)) })); };
+  const M = [], met = (d, f, plus) => M.push({ d, f, ...plus }), joue = (id, o) => { const s = Z[id]; met(s.d, (q, t) => ({ ...o, ...(s.bascule && t >= s.bascule ? { n: o.n + 1, p: 0, route: false } : {}), sc: s, t, tx: s.legende(t), w: Math.min(adoucir(t / .6), adoucir((s.d - t) / .6)) })); };
   met(.7, () => ({ n: 0, p: 0, tx: X.debut })); joue(X.debutScene, { n: 0, p: 0 });
   L.forEach((t, n) => { const c = X.trajets[t.id], tx = `${t.jour} · ${types[t.type]} vers ${nom(t.a)}`, va = (d, a, b1) => met(d, (q) => ({ n, p: a + (b1 - a) * adoucir(q), route: true, tx }));
     if (c.avant) joue(c.avant, { n, p: 0 });
@@ -184,6 +189,7 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
     const marge = parseFloat(getComputedStyle(leg).bottom) + 50, a = poser(f), but = Math.max(0, Math.min(H - G1 + marge, a.y * u - G1 * .47)); y = y === null ? but : y + (but - y) * (1 - Math.exp(-4.2 * dt));
     couche.innerHTML = f.sc ? f.sc.f(f.t) : ''; const w = f.w || 0, v = f.vue || 0; for (const n of past) n.style.opacity = 1 - w;
     const s = f.sc ? (f.sc.saut ? 2.6 * Z.saute(f.t, .6) : 0) + (f.sc.secoue ? 2.2 * f.sc.secoue(f.t) : 0) : 0; if (s) mobile.setAttribute('transform', mobile.getAttribute('transform') + ` translate(0 ${-s})`);
+    const mb = f.sc?.mobile?.(f.t); if (mb) mobile.setAttribute('transform', `translate(${mb[0]} 0) ` + mobile.getAttribute('transform')); mobile.style.opacity = mb ? mb[1] : '';
     let zz = 1, cx = LW / 2, cy = y + G1 / 2;
     if (f.sc) { const c = f.sc.cam; zz = 1 + (c[2] - 1) * w; cx = Math.max(LW / 2 / zz, Math.min(LW - LW / 2 / zz, cx + (c[0] * u - cx) * w)); cy = Math.min(cy + (c[1] * u - cy) * w, H - (G1 / 2 - marge) / zz); }
     let tx = LW / 2 - cx * zz, ty = G1 / 2 - cy * zz;
@@ -202,5 +208,5 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
   document.addEventListener('visibilitychange', vu); document.addEventListener('keydown', touche); requestAnimationFrame(pas);
   if (window.__essai) window.__essai({ M, total, VX, aller: (t) => { T = t; y = null; peins(t, 0); }, T: () => T, stop: () => { vif = false; }, voix: () => ({ joue: !!source, muet, etat: ctx?.state, duree: tampon?.duration }) });
   return () => { vif = false; taire(); ctx?.close().catch(() => {}); if (navigator.audioSession) navigator.audioSession.type = 'auto'; document.removeEventListener('visibilitychange', vu); document.removeEventListener('keydown', touche);
-    for (const n of past) n.style.opacity = ''; plan.append(mobile); hote.append(plan); hote.style.height = ''; document.documentElement.classList.remove('encine'); boite.remove(); };
+    for (const n of past) n.style.opacity = ''; mobile.style.opacity = ''; plan.append(mobile); hote.append(plan); hote.style.height = ''; document.documentElement.classList.remove('encine'); boite.remove(); };
 }
