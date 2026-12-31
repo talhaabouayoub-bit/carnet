@@ -21,15 +21,16 @@ const T = {
   boussole: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   carte: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', lire: '<path d="M8 5v14l11-7z"/>', stop: '<path d="M7 7h10v10H7z"/>',
   liste: '<path d="m4 6 1.5 1.5L8 5M4 13l1.5 1.5L8 12M4 20l1.5 1.5L8 19M12 6h8M12 13h8M12 20h8"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', crayon: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', corbeille: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
   reglage: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', fermer: '<path d="M6 6l12 12M18 6 6 18"/>', envoi: '<path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/>', pdf: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
 };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${T[n] || T.lieu}</svg>`;
 let D, E, moi, onglet = 'now', code, prevenu = false;
 
-function bulle(t, action) {
+function bulle(t, action, ms = action ? 0 : 2200) {
   const b = $('#bulle'); (feuille.open ? feuille : document.body).append(b); b.innerHTML = `<span>${h(t)}</span>${action ? `<button>${h(action.t)}</button>` : ''}`; b.className = 'vu';
   if (action) $('button', b).onclick = action.f;
-  clearTimeout(bulle.m); if (!action) bulle.m = setTimeout(() => { b.className = ''; }, 2200);
+  clearTimeout(bulle.m); if (ms) bulle.m = setTimeout(() => { b.className = ''; }, ms);
 }
 async function copier(v) { try { await navigator.clipboard.writeText(v); bulle('Copié'); } catch { bulle(v); } }
 const autre = () => Object.keys(D.personnes).find((k) => k !== moi);
@@ -51,7 +52,7 @@ const refs = (e) => !e.refs ? '' : `<div class="refs">${[...e.refs].sort((a, b) 
 
 function vueNow() {
   const s = situer(E, Date.now()), e = s.suivante;
-  const afaire = D.afaire.filter((a) => !coche(a.id)).length;
+  const afaire = liste('afaire').filter((a) => !coche(a.id)).length;
   if (s.fini) return `<section class="heros"><p class="sur">${h(D.titre)}</p><h1>${h(D.fin.titre)}</h1><p class="desc">${h(D.fin.texte)}</p></section>`;
   const r = reste(Date.parse(e.t) - Date.now());
   const suite = E.slice(s.i + 1).filter((x) => x.cle || x.etape).slice(0, 4);
@@ -78,12 +79,39 @@ function vueBillets() {
     `<h2>Hôtels</h2>` + D.hotels.map((x) => `<div class="carte hot"><p class="hh">${h(x.dates)} ${etat(x)}</p><h3>${h(x.titre)}</h3><p class="note">${h(x.note)}</p>${refs(x)}${boutons(x)}</div>`).join('');
 }
 const coche = (id) => lire('ok.' + id) === '1';
+/* Lignes ajoutées et lignes d'origine masquées : sur ce téléphone seulement. */
+const LISTES = { afaire: 'Avant le départ', valise: 'À prendre avec soi' };
+let modif = false;
+function perso() { try { const p = JSON.parse(lire('perso')); return { plus: Array.isArray(p?.plus) ? p.plus : [], moins: Array.isArray(p?.moins) ? p.moins : [] }; } catch { return { plus: [], moins: [] }; } }
+function garder(p) { const s = JSON.stringify(p); ecrire('perso', s); if (lire('perso') === s) return true; bulle('Impossible d\'enregistrer ici'); return false; }
+const liste = (l) => { const p = perso(); return [...D[l].filter((a) => !p.moins.includes(a.id)), ...p.plus.filter((a) => a.l === l)]; };
+const masquees = () => { const p = perso(); return [...D.afaire, ...D.valise].filter((a) => p.moins.includes(a.id)).length; };
+function surPlace() { const y = scrollY; rendre(false); scrollTo(0, y); }
 function vueFaire() {
-  const g = (l, t) => `<h2>${t}</h2><div class="carte">${l.map((a) => `<label class="cocher"><input type="checkbox" data-id="${h(a.id)}" ${coche(a.id) ? 'checked' : ''}><span class="case"></span><span class="grow"><b>${h(a.t)}</b><small>${h(a.d)}</small></span></label>`).join('')}</div>`;
-  const tout = [...D.afaire, ...D.valise], n = tout.filter((a) => coche(a.id)).length;
-  return `<header class="tete"><p class="sur">${n} sur ${tout.length} fait${n > 1 ? 's' : ''}</p><h1>À préparer</h1><progress max="${tout.length}" value="${n}"></progress></header>
-    ${g(D.afaire, 'Avant le départ')}${g(D.valise, 'À prendre avec soi')}<div class="carte info"><h3>Taille de la valise</h3><p>${h(D.bagages)}</p></div>
-    <p class="pied">Les cases cochées restent sur ce téléphone.</p>`;
+  const miens = new Set(perso().plus.map((a) => a.id)), txt = (a) => `<span class="grow"><b>${h(a.t)}</b>${a.d ? `<small>${h(a.d)}</small>` : ''}</span>`;
+  const ligne = (a) => !modif ? `<label class="cocher"><input type="checkbox" data-id="${h(a.id)}" ${coche(a.id) ? 'checked' : ''}><span class="case"></span>${txt(a)}</label>`
+    : `<div class="cocher fixe">${txt(a)}${miens.has(a.id) ? `<button class="outil" data-corriger="${h(a.id)}" aria-label="Corriger : ${h(a.t)}">${ic('crayon')}</button>` : ''}<button class="outil oter" data-oter="${h(a.id)}" aria-label="Supprimer : ${h(a.t)}">${ic('corbeille')}</button></div>`;
+  const g = (l) => { const x = liste(l); return `<h2>${LISTES[l]}</h2><div class="carte">${x.map(ligne).join('') || '<p class="vide">Cette liste est vide.</p>'}</div><button class="act ajout" data-ajouter="${l}" aria-label="Ajouter à : ${LISTES[l]}">${ic('plus')}Ajouter</button>`; };
+  const tout = [...liste('afaire'), ...liste('valise')], n = tout.filter((a) => coche(a.id)).length, m = masquees();
+  return `<header class="tete"><p class="sur">${n} sur ${tout.length} fait${n > 1 ? 's' : ''}</p><div class="titre"><h1>À préparer</h1><button class="act${modif ? ' fort' : ''}" data-modif>${modif ? 'Terminé' : 'Modifier'}</button></div><progress max="${tout.length || 1}" value="${n}"></progress></header>
+    ${g('afaire')}${g('valise')}${modif && m ? `<button class="act remettre" data-remettre>${m > 1 ? `Remettre les ${m} lignes d'origine supprimées` : 'Remettre la ligne d\'origine supprimée'}</button>` : ''}<div class="carte info"><h3>Taille de la valise</h3><p>${h(D.bagages)}</p></div>
+    <p class="pied">Les cases cochées, les ajouts et les suppressions restent sur ce téléphone.</p>`;
+}
+function saisir(l, id) {
+  const a = id && perso().plus.find((z) => z.id === id); if (id && !a) return;
+  ouvrir(`<p class="sur">${LISTES[a ? a.l : l]}</p><h1>${a ? 'Corriger' : 'Ajouter'}</h1><form class="saisie"><label>Quoi ?<input name="t" maxlength="120" required autocomplete="off" enterkeyhint="done" value="${h(a?.t)}"></label>
+    <label>Détail (facultatif)<input name="d" maxlength="300" autocomplete="off" enterkeyhint="done" value="${h(a?.d)}"></label><button class="act fort">${a ? 'Enregistrer' : 'Ajouter'}</button></form>`, 'haut');
+  const f = $('form', feuille); f.t.focus();
+  f.onsubmit = (ev) => {
+    ev.preventDefault(); const t = f.t.value.trim(), d = f.d.value.trim(), p = perso(); if (!t) { f.t.value = ''; return f.t.focus(); }
+    if (a) p.plus = p.plus.map((z) => z.id === id ? { ...z, t, d } : z); else p.plus.push({ id: 'perso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), l, t, d });
+    if (garder(p)) { feuille.close(); surPlace(); bulle(a ? 'Corrigé' : 'Ajouté'); }
+  };
+}
+function oter(id) {
+  const avant = perso(), p = perso();
+  if (p.plus.some((a) => a.id === id)) p.plus = p.plus.filter((a) => a.id !== id); else p.moins.push(id);
+  if (garder(p)) { surPlace(); bulle('Supprimé', { t: 'Annuler', f: () => { if (garder(avant)) { surPlace(); bulle('Remis'); } } }, 6000); }
 }
 /* ---------- Carte ---------- */
 const nuit = matchMedia('(prefers-color-scheme:dark)'), calme = matchMedia('(prefers-reduced-motion:reduce)');
@@ -235,9 +263,11 @@ async function envoyer(fi, partage) {
 }
 const fermer = () => { if (retour) retour(); else feuille.close(); };
 document.addEventListener('click', (ev) => {
-  const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return retour ? undefined : feuille.close(); if (!c) return; const d = c.dataset;
-  if ('film' in d) { if (film) finir(); else lancer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
+  const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return retour || [...feuille.querySelectorAll('.saisie input')].some((i) => i.value !== i.defaultValue) ? undefined : feuille.close(); if (!c) return; const d = c.dataset;
+  if ('film' in d) { if (film) finir(); else lancer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; modif = false; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
   else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) fermer(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf, +d.page || 1);
+  else if ('modif' in d) { modif = !modif; surPlace(); } else if (d.ajouter) saisir(d.ajouter); else if (d.corriger) saisir('', d.corriger); else if (d.oter) oter(d.oter);
+  else if ('remettre' in d) { if (garder({ ...perso(), moins: [] })) { surPlace(); bulle('Remis'); } }
   else if (d.moi) { moi = d.moi; ecrire('moi', moi); feuille.close(); rendre(false); }
 });
 document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('g[role=button]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
