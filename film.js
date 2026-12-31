@@ -4,12 +4,12 @@ function creer(X) {
   const rebond = (x) => { x = b(x); return x === 0 ? 0 : x === 1 ? 1 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); };
   const G = (tr, d, o = 1) => o <= 0 ? '' : `<g transform="${tr}"${o < 1 ? ` opacity="${o}"` : ''}>${d}</g>`;
   const L = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, P = (d, c) => `<path d="${d}" fill="${c}"/>`, C = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, E = (x, y, a, r, c, o = 1) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${r}" fill="${c}" opacity="${o}"/>`;
-  const PEAU = '#d8a57a', PEAU2 = '#c48f64', BLANC = '#fffef9', PLI = '#d9d2bf';
-  const LUI = [{ t: '#141414', veste: '#1f5f8b', col: '#174a6d', echarpe: '#d9a94a', bonnet: '#c26e4c' }, { t: '#141414', veste: '#8a3f35', col: '#6d2f27', echarpe: '#4d9a7a', bonnet: '#1f5f5b' }];
+  const PEAU = '#d8a57a', PEAU2 = '#c48f64', BLANC = '#fffef9', PLI = '#d9d2bf', TRAIT = 1.3;
+  const LUI = [{ t: '#141414', veste: '#1f5f8b', col: '#174a6d', echarpe: '#d9a94a', bonnet: '#c26e4c' }, { t: '#141414', veste: '#8a3f35', col: '#6d2f27', echarpe: '#4d9a7a', bonnet: '#1f5f5b' }, { t: '#141414', veste: '#5f6b65', col: '#26302c', echarpe: '#d9a94a', bonnet: '#d9a94a' }];
   const J = (n, a, z) => [n * Math.sin(a), n * Math.cos(a), n * Math.sin(a) + n * Math.sin(a - z), n * Math.cos(a) + n * Math.cos(a - z)];
   function homme(i, o = {}) {
-    const c = LUI[i], ih = o.tenue === 'blanc', v = o.veste || 0, W = 1.8, A = o.assis ? 12 : 0, m = o.main || 0;
-    let bras = { bas: [[-5, -24, -6.6, -17], [5, -24, 6.6, -17]], leve: [[-11.5, -22.5, -7, -30.6], [11.5, -22.5, 7, -30.6]], froid: [[-6.4, -24, 3.4, -25.6], [6.4, -24, -3.4, -21.6]], salut: [[-5, -24, -6.6, -17], [8, -33, 10.5 + m, -43]], joie: [[-7, -34, -9.5 - m, -44], [7, -34, 9.5 + m, -44]], mange: [[-5, -24, -6.6, -17], [7.5, -25 + m, 4 + (o.loin || 0) * 7, -36 + (o.loin || 0) * 15]], tend: [[5, -28, 12, -29 + m], [5.5, -25, 12.5, -25 - m]], freine: [[-7, -33, -13, -36], [7, -33, 12, -37]], porte: [[-5, -24, -6.6, -17], [6, -33, 5, -44]], charge: [[4, -24, 9.6, -20], [5, -22.4, 10.6, -19]] }[o.bras || 'bas'];
+    const c = LUI[i], ih = o.tenue === 'blanc', v = o.veste || 0, W = TRAIT, A = o.assis ? 12 : 0, m = o.main || 0;
+    let bras = { bas: [[-5, -24, -6.6, -17], [5, -24, 6.6, -17]], leve: [[-11.5, -22.5, -7, -30.6], [11.5, -22.5, 7, -30.6]], froid: [[-6.4, -24, 3.4, -25.6], [6.4, -24, -3.4, -21.6]], salut: [[-5, -24, -6.6, -17], [8, -33, 10.5 + m, -43]], joie: [[-7, -34, -9.5 - m, -44], [7, -34, 9.5 + m, -44]], mange: [[-5, -24, -6.6, -17], [7.5, -25 + m, 4 + (o.loin || 0) * 7, -36 + (o.loin || 0) * 15]], tend: [[5, -28, 12, -29 + m], [5.5, -25, 12.5, -25 - m]], check: [[-5, -24, -6.6, -17], [8 - (o.recul || 0) * .3, -28 + m * .45, 15 - (o.recul || 0), -28 + m]], freine: [[-7, -33, -13, -36], [7, -33, 12, -37]], porte: [[-5, -24, -6.6, -17], [6, -33, 5, -44]], charge: [[4, -24, 9.6, -20], [5, -22.4, 10.6, -19]] }[o.bras || 'bas'];
     let jb = [[-2.6, -8, -4.2, 0], [2.6, -8, 4.2, 0]];
     if (o.pas) { const s = Math.sin(o.pas * 13); jb = [s, -s].map((x) => { const [a, b1, d, f] = J(8, x * .95, .35 + Math.max(0, -x) * 1.2); return [a, -16 + b1, d, -16 + f]; }); if (!o.bras) bras = [-s, s].map((x) => { const [a, b1, d, f] = J(6.6, x * 1.05, -1.2); return [a, -29 + b1, d, -29 + f]; }); }
     if (o.bras === 'joie' && o.saut) jb = [[-5, -10, -9, -4], [5, -10, 9, -4]];
@@ -40,6 +40,17 @@ function creer(X) {
     for (let a = 0; a < 6; a++) { const z = k(q, .45 + a * .05, .4); if (z > 0 && z < 1) { const r = 15 + z * 9, an = a * 1.05 + .4; s += G(`translate(${Math.cos(an) * r} ${-24 + Math.sin(an) * r}) scale(${Math.sin(z * 3.14)})`, P('M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z', '#d9a94a')); } }
     return s;
   }
+  /* Le retour à contrecœur : dos rond et bras ballants, puis en boule, puis à plat dos. Tourné vers la droite. */
+  const tete = (i, x, y, a = 0) => G(`translate(${x} ${y}) rotate(${a})`, `<circle r="7" fill="#fffaf0" stroke="${LUI[i].t}" stroke-width="${TRAIT}"/>` + P('M-8.4 -2.2C-8.4 -11 -3.6 -12.2 0 -12.2C3.6 -12.2 8.4 -11 8.4 -2.2Z', LUI[i].bonnet) + `<rect x="-9" y="-4.6" width="18" height="4" rx="2" fill="${LUI[i].echarpe}"/>` + C(0, -13.2, 2.4, LUI[i].echarpe));
+  function abattu(i, t, marche) {
+    const c = LUI[i], s = marche ? Math.sin(t * 6) : .25, bal = Math.sin(t * 3) * 4;
+    const jambes = [s, -s].map((x) => { const [a, b1, d, f] = J(8, x * .6, .25 + Math.max(0, -x) * .7); return L(`M0 -16L${a} ${-16 + b1}L${d} ${-16 + f}`, c.t, TRAIT); }).join('');
+    const bras = [0, 1].map((j) => { const z = bal * (j ? 1 : -.8); return L(`M${8 + j} -27L${9 + j * 2 + z * .5} -17L${10 + j * 2 + z} -6`, c.t, TRAIT); });
+    return E(3, .8, 11, 1.8, '#1b3a30', .18) + G(`rotate(${Math.sin(t * 3) * 5})`, jambes + bras[0] + L('M0 -17Q-4 -27 7 -28.5', c.veste, 8) + L('M8 -29L12 -29', c.echarpe, 5) + bras[1] + tete(i, 16, -27 + Math.sin(t * 6) * .8, 38));
+  }
+  const boule = (i, t, a) => { const c = LUI[i], z = Math.sin(t * 17) * 3; return G(`rotate(${a})`, L(`M-5 6L5 ${9 + z * .4}L${11 + z} 13M-5 6L2 13L${-6 - z} 15`, c.t, TRAIT) + L('M-5 5Q-10 -5 0 -8', c.veste, 8) + L(`M0 -7L9 ${2 + z}L15 ${5 - z}M-2 -7L-9 ${-13 + z}L${-14 + z} -15`, c.t, TRAIT) + tete(i, 7, -10, 50)); };
+  const aplat = (i, t) => { const c = LUI[i], j = (d) => Math.max(0, Math.sin(t * 13 + d)); return E(0, .8, 24, 1.8, '#1b3a30', .18) + [0, 3.14].map((d) => L(`M8 -4L${15 - j(d) * 2} ${-6 - j(d) * 8}L${23 - j(d) * 5} ${-2 - j(d) * 13}`, c.t, TRAIT)).join('') + L('M-9 -4.4H7', c.veste, 8) + [0, 3.14].map((d) => L(`M-7 -5L${-3 + d} ${-9 - j(d + 1.5) * 5}L${1 + d * 2} ${-2 - j(d + 1.5) * 15}`, c.t, TRAIT)).join('') + tete(i, -19, -7, -80 + Math.sin(t * 9) * 12); };
+  const casquette = P('M-7.4 -42C-7.4 -49.6 -3 -50 0 -50C3 -50 7.4 -49.6 7.4 -42Z', '#1f8a5b') + L('M5 -42.2H13', '#14604a', 2);
   const VC = ['#14604a', '#d9a94a', '#c26e4c'], valise = (i) => [0, 1, 2].map(() => '').join('') + L('M-2.6 -16.4V-20.4H2.6V-16.4', '#5f6b65', 1.3) + `<rect x="-6" y="-16.6" width="12" height="15" rx="2.4" fill="${VC[i]}"/>` + L('M-2.6 -14V-4M2.6 -14V-4', '#ffffff66', 1.1) + C(-3.6, -1, 1.2, '#26302c') + C(3.6, -1, 1.2, '#26302c');
   function valises(t, [px, py], lieux, y, retour = 0) {
     return lieux.map((x, i) => { const q = k(t, i * .34, .72); if (q <= 0) return ''; const u = t - i * .34 - .72, r = e(retour);
@@ -82,7 +93,7 @@ function creer(X) {
         for (let i = 0; i < 26; i++) s += C(44 + (Math.abs(Math.sin(i * 12.99) * 4375.5) % 1) * 190, 1136 + (Math.abs(Math.sin(i * 78.2) * 4375.5) % 1) * 100, .6 + (i % 3) * .35, '#fff3cf').replace('/>', ` opacity="${o * (.55 + .45 * Math.sin(t * 4 + i))}"/>`);
         s += G(`translate(84 ${1226 - 14 * e(k(t, 0, 1.2))})`, P('M6 9A11 11 0 1 1 -3 -11A9 9 0 0 0 6 9Z', '#fff3cf'), o);
         if (z <= 0) return s;
-        const lit = (i, x, y) => { const h = Math.sin(t * 3.4 + i * 2), up = dr ? e(k(t, 3.35, .18)) : 0, Y = y - 9 - up * 13 - (dr ? Math.abs(Math.sin((t - 3.5) * 9)) * 3 : 0); const corps = dr ? G(`translate(${x + (i ? 11 : -11)} ${Y + (i ? 12 : 21)}) scale(.62)`, homme(i, { bras: 'joie', saut: 1, main: Math.sin(t * 30), sansOmbre: 1 })) : L(`M${x - 9} ${y - 7}H${x + 17}`, LUI[i].t, 1.8) + `<circle cx="${x - 14}" cy="${y - 8.4}" r="6" fill="#fffaf0" stroke="${LUI[i].t}" stroke-width="1.8"/>`;
+        const lit = (i, x, y) => { const h = Math.sin(t * 3.4 + i * 2), up = dr ? e(k(t, 3.35, .18)) : 0, Y = y - 9 - up * 13 - (dr ? Math.abs(Math.sin((t - 3.5) * 9)) * 3 : 0); const corps = dr ? G(`translate(${x + (i ? 11 : -11)} ${Y + (i ? 12 : 21)}) scale(.62)`, homme(i, { bras: 'joie', saut: 1, main: Math.sin(t * 30), sansOmbre: 1 })) : L(`M${x - 9} ${y - 7}H${x + 17}`, LUI[i].t, .9) + `<circle cx="${x - 14}" cy="${y - 8.4}" r="6" fill="#fffaf0" stroke="${LUI[i].t}" stroke-width=".9"/>`;
           const drap = dr ? 0 : 4 + h * (i ? 4.4 : 1.6); return `<rect x="${x - 24}" y="${y - 3}" width="46" height="5" rx="1.6" fill="#8d5a37"/>` + L(`M${x - 23} ${y - 12}V${y + 5}M${x + 21} ${y - 7}V${y + 5}`, '#8d5a37', 2.4) + `<rect x="${x - 21}" y="${y - 7}" width="12" height="5" rx="2.4" fill="#fffaf0"/>` + corps + P(`M${x - 7} ${y - 2}V${y - 9}Q${x + 6} ${y - 10 - drap} ${x + 20} ${y - 9}V${y - 2}Z`, i ? '#c26e4c' : '#2f8f86'); };
         let d = `<rect x="-60" y="-60" width="120" height="120" fill="#f3dfb3"/><rect x="-60" y="26" width="120" height="40" fill="#c9a36b"/>` + lit(0, 1, 2) + lit(1, 1, 29);
         const ry = dr ? Math.sin(t * 60) * 1.6 : 0; d += G(`translate(${31 + ry} -12)`, C(0, 0, 6, '#c26e4c') + C(0, 0, 4.4, '#fffaf0') + L('M0 0V-3M0 0L2.2 1', '#26302c', 1) + C(-4, -5.6, 2.2, '#d9a94a') + C(4, -5.6, 2.2, '#d9a94a') + L('M-3.4 5.4l-1.6 2M3.4 5.4l1.6 2', '#26302c', 1.2));
@@ -114,15 +125,22 @@ function creer(X) {
         const u = k(t, 3.35, .5); if (u > 0 && u < 1) for (let i = 0; i < 9; i++) { const a = i * .7; s += G(`translate(${241 + Math.cos(a) * 26 * u} ${y - 26 + Math.sin(a) * 26 * u + 22 * u * u}) rotate(${u * 300 + i * 40})`, P('M-3 -2L3 -3L2 3Z', '#d8f1f8'), 1 - u); }
         for (let i = 0; i < 54; i++) { const a = (i * 73.13) % 1 + (i * 37 % 200), v = 24 + (i * 17) % 22; s += C(132 + a + Math.sin(t * 1.6 + i) * 5, 190 + ((i * 53.7 + v * t) % 190), .9 + (i % 3) * .5, '#ffffff').replace('/>', ` opacity="${.92 * o}"/>`); }
         return s + crie(241, y - 62, 'GLAGLA', pop(t, 2.05, .9)) + crie(196, y - 62, 'HNNN !', pop(t, 5.5, .5)) + crie(246, y - 62, 'ALLEZ !', pop(t, 6.9, .9)); } },
-    s8: { d: 5.6, cam: [168, 424, 1.95], legende: (t) => t < 3.2 ? X.s8[0] : X.s8[1],
-      f(t) { const y = 484, q0 = [200, 402]; let s = ''; const eau = Math.min(k(t, 1.3, .4), 1 - k(t, 4.4, .4)), X = [172, 216], par = rebond(k(t, 1.5, .3));
-        s += [0, 1].map((i) => { const q = e(k(t, .4 + i * .25, .7)), sa = i && t > 1.4 && t < 4.6 ? Math.abs(Math.sin((t - 1.4) * 6.5)) * 9 : 0; let d = homme(i, { pas: q < 1 ? t : 0, bras: q < 1 ? 'bas' : i ? 'joie' : t > 1.5 ? 'porte' : 'bas', saut: sa > 2, main: Math.sin(t * 15) * 1.6, veste: 1, echarpe: 1, bonnet: 1, vent: t });
-          if (!i && par > 0) d += G(`translate(5 -44) scale(${par})`, L('M0 4V-14', '#26302c', 1.4) + P('M-19 -12Q-17 -27 0 -28Q17 -27 19 -12Q14 -15.4 9.6 -12Q5 -15.4 0 -12Q-5 -15.4 -9.6 -12Q-14 -15.4 -19 -12Z', '#c26e4c') + P('M-9.6 -12Q-8 -24 0 -28Q8 -24 9.6 -12Q5 -15.4 0 -12Q-5 -15.4 -9.6 -12Z', '#d9a94a'));
-          return venir(...q0, X[i], y - sa, q, 0, d); }).join('') + G(`translate(244 ${y})`, valise(0), k(t, 1, .3)) + G(`translate(258 ${y})`, valise(2), k(t, 1.1, .3));
-        if (eau > 0) for (const [cible, h, n0] of [[176, 428, 0], [217, 436, 7]]) for (let j = 0; j < 30; j++) { const u = ((j / 30) + t * 1.5) % 1; if (u > eau * 1.2) continue; const x = 120 + (cible - 120) * u + Math.sin(j * 5 + n0) * 2.4 * u, yy = 377 + (h - 377) * u - 150 * u * (1 - u); s += C(x, yy, 1.5 + (j % 3) * .5, j % 2 ? '#6fbccb' : '#c9edf5'); }
-        if (eau > .5) for (let j = 0; j < 14; j++) { const u = (t * 2.2 + j / 14) % 1, c0 = j % 2 ? 217 : 177; s += C(c0 + (j % 7 - 3) * 6 * u, (j % 2 ? 440 : 426) - 10 * Math.sin(u * 3.1) + 26 * u, 1.4, '#6fbccb'); }
-        const cf = ['#d9a94a', '#c26e4c', '#1f8a5b', '#1f5f8b']; if (t > 1.6) for (let j = 0; j < 40; j++) { const u = k(t, 1.6 + (j % 10) * .08, 3); if (u > 0 && u < 1) s += G(`translate(${90 + (j * 47.3) % 180 + Math.sin(t * 3 + j) * 5} ${345 + (j * 13 % 40) + u * 130}) rotate(${t * 200 + j * 50})`, `<rect x="-1.6" y="-1" width="3.2" height="2" fill="${cf[j % 4]}"/>`, 1 - k(u, .7, .3)); }
-        return s + crie(217, 418, 'ENCORE !', pop(t, 2.9, .9)); } },
+    s8: { d: 10.8, cam: [168, 430, 1.95], legende: (t) => t < 4.9 ? X.s8[0] : X.s8[1], secoue: (t) => t > 5.4 && t < 5.7 ? Math.sin((t - 5.4) / .3 * 3.14) : 0,
+      f(t) { const y = 484, q0 = [200, 402], hiver = { veste: 1, echarpe: 1, bonnet: 1, vent: t }; let s = G(`translate(252 ${y})`, valise(0), k(t, 1, .3)) + G(`translate(265 ${y})`, valise(2), k(t, 1.1, .3));
+        const qa = e(k(t, .2, .7)); s += venir(...q0, 233, y, qa, 0, homme(1, { ...hiver, pas: qa < 1 ? t : 0, bras: t > 8.6 ? 'froid' : 'bas' }));
+        const q = e(k(t, .7, .7)); let x;
+        if (t < 4.9) { x = 204 - 78 * k(t, 1.4, 2.9); s += venir(...q0, x + (t > 4.4 ? Math.sin(t * 70) * .8 : 0), y, q, 0, flip(0, 0, abattu(0, t, t < 4.3), -1)); }
+        else if (t < 8.2) { const v = k(t, 4.9, .5); x = 126 - 16 * v + 88 * e(k(t, 5.4, 1)) - 88 * e(k(t, 6.4, 1)) + 50 * e(k(t, 7.4, .8)); s += E(x, y + .8, 14, 1.8, '#1b3a30', .18) + poussiere(108, y, k(t, 5.4, .6)) + poussiere(190, y, k(t, 6.3, .6)) + poussiere(108, y, k(t, 7.3, .6)) + G(`translate(${x} ${y - 15 - 24 * Math.sin(v * 3.14)})`, boule(0, t, (x - 110) / 15 * 57.3)); }
+        else { x = 160; s += G(`translate(${x} ${y})`, aplat(0, t)); }
+        return s + crie(x, y - 56, 'PFFF…', pop(t, 2.3, 1.1)) + crie(126, y - 56, 'NOOON !', pop(t, 4.4, 1)) + crie(233, y - 64, '…', pop(t, 6.5, 1.2)) + crie(Math.max(122, Math.min(168, x)), y - 46, "KHALOUNI N'MOUT !", pop(t, 5.6, 4.7)); } },
+    /* L'ami au volant : on descend, un check, et on s'en va. */
+    s9: { d: 4.6, cam: [116, 1438, 2], legende: () => X.s9[0],
+      f(t) { const y = 1494, P0 = [104, 1400], o = 1 - k(t, 3.9, .5), coup = 1.95, va = t > 2.5, serre = t > 1.5 && t < 2.4, check = { bras: 'check', main: 0, recul: 7 * b(Math.abs(t - coup) / .25) };
+        const qb = e(k(t, .1, .7)), qa = e(k(t, .25, .7)), qc = e(k(t, .4, .7)), xb = 74 + 16 * e(k(t, .8, .6)), xa = 136 - 16 * e(k(t, .9, .55)) + 24 * e(k(t, 2.5, 1.5));
+        let s = venir(...P0, 164 + 8 * e(k(t, 2.7, 1.4)), y, qc, 0, G('', homme(1, { pas: qc < 1 || t > 2.7 ? t : 0 }), o));
+        s += venir(...P0, xb, y, qb, 0, G('', homme(2, serre ? check : t < 1.4 ? { pas: t } : va ? { bras: 'salut', main: Math.sin(t * 14) * 2 } : {}) + casquette, o)) + venir(...P0, xa, y, qa, 0, G('', flip(0, 0, homme(0, serre ? check : t < 1.45 || va ? { pas: t } : {}), va ? 1 : -1), o));
+        const z = k(t, coup, .35); if (z > 0 && z < 1) for (let i = 0; i < 6; i++) { const an = i * 1.05 + .5, r1 = 3 + z * 3, r2 = 5 + z * 6; s += G('', L(`M${105 + Math.cos(an) * r1} ${y - 28 + Math.sin(an) * r1}L${105 + Math.cos(an) * r2} ${y - 28 + Math.sin(an) * r2}`, '#c26e4c', 1.3), 1 - z); }
+        return s; } },
   };
 }
 
@@ -148,7 +166,7 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
     if (c.avant) joue(c.avant, { n, p: 0 });
     if (c.voix) { const m = K.reperes[0].f, d = X.voix.d; va(1.4, 0, m); met(1.1, () => ({ n, p: m, route: true, tx: X.repere })); met(d, (q, t1) => ({ n, p: m + (1 - m) * adoucir(q), route: true, tx, tv: t1 - X.voix.avance, pan: Math.min(1, t1 / .35, (d - t1) / .35) }), { voix: true }); }
     else if (c.coupe) { va(c.s, 0, c.coupe); joue(c.pendant, { n, p: c.coupe, route: true }); va(c.s2, c.coupe, 1); } else va(c.s, 0, 1);
-    if (c.apres) joue(c.apres, c.voix ? { n, p: 1, route: true } : { n: n + 1, p: 0, route: false }); });
+    if (c.apres) joue(c.apres, c.voix || c.reste ? { n, p: 1, route: true } : { n: n + 1, p: 0, route: false }); });
   met(1.4, (q) => ({ n: L.length, p: 0, tx: X.fin, leg: 1 - Math.min(1, q * 3), vue: adoucir(q) })); met(3.4, (q) => ({ n: L.length, p: 0, tx: X.fin, leg: 0, vue: 1, fin: Math.min(1, q * 5) }));
   let total = 0; for (const m of M) { m.a = total; total += m.d; } const VX = M.find((m) => m.voix);
 
