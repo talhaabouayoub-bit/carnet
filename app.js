@@ -91,21 +91,21 @@ function vueFaire() {
   const miens = new Set(perso().plus.map((a) => a.id)), txt = (a) => `<span class="grow"><b>${h(a.t)}</b>${a.d ? `<small>${h(a.d)}</small>` : ''}</span>`;
   const ligne = (a) => !modif ? `<label class="cocher"><input type="checkbox" data-id="${h(a.id)}" ${coche(a.id) ? 'checked' : ''}><span class="case"></span>${txt(a)}</label>`
     : `<div class="cocher fixe">${txt(a)}${miens.has(a.id) ? `<button class="outil" data-corriger="${h(a.id)}" aria-label="Corriger : ${h(a.t)}">${ic('crayon')}</button>` : ''}<button class="outil oter" data-oter="${h(a.id)}" aria-label="Supprimer : ${h(a.t)}">${ic('corbeille')}</button></div>`;
-  const g = (l) => { const x = liste(l); return `<h2>${LISTES[l]}</h2><div class="carte">${x.map(ligne).join('') || '<p class="vide">Cette liste est vide.</p>'}</div><button class="act ajout" data-ajouter="${l}" aria-label="Ajouter à : ${LISTES[l]}">${ic('plus')}Ajouter</button>`; };
+  const g = (l) => { const x = liste(l); return `<h2>${LISTES[l]}</h2><div class="carte">${x.map(ligne).join('') || '<p class="vide">Cette liste est vide.</p>'}</div>`; };
   const tout = [...liste('afaire'), ...liste('valise')], n = tout.filter((a) => coche(a.id)).length, m = masquees();
-  return `<header class="tete"><p class="sur">${n} sur ${tout.length} fait${n > 1 ? 's' : ''}</p><div class="titre"><h1>À préparer</h1><button class="act${modif ? ' fort' : ''}" data-modif>${modif ? 'Terminé' : 'Modifier'}</button></div><progress max="${tout.length || 1}" value="${n}"></progress></header>
+  return `<header class="tete"><p class="sur">${n} sur ${tout.length} fait${n > 1 ? 's' : ''}</p><h1>À préparer</h1><div class="outils"><button class="act" data-ajouter>${ic('plus')}Ajouter</button><button class="act${modif ? ' fort' : ''}" data-modif>${modif ? 'Terminé' : `${ic('crayon')}Modifier`}</button></div><progress max="${tout.length || 1}" value="${n}"></progress></header>
     ${g('afaire')}${g('valise')}${modif && m ? `<button class="act remettre" data-remettre>${m > 1 ? `Remettre les ${m} lignes d'origine supprimées` : 'Remettre la ligne d\'origine supprimée'}</button>` : ''}<div class="carte info"><h3>Taille de la valise</h3><p>${h(D.bagages)}</p></div>
     <p class="pied">Les cases cochées, les ajouts et les suppressions restent sur ce téléphone.</p>`;
 }
-function saisir(l, id) {
+function saisir(id) {
   const a = id && perso().plus.find((z) => z.id === id); if (id && !a) return;
-  ouvrir(`<p class="sur">${LISTES[a ? a.l : l]}</p><h1>${a ? 'Corriger' : 'Ajouter'}</h1><form class="saisie"><label>Quoi ?<input name="t" maxlength="120" required autocomplete="off" enterkeyhint="done" value="${h(a?.t)}"></label>
+  ouvrir(`<h1>${a ? 'Corriger' : 'Ajouter'}</h1><form class="saisie"><div class="choix" role="radiogroup" aria-label="Dans quelle liste ?">${Object.entries(LISTES).map(([k, n]) => `<label><input type="radio" name="l" value="${k}"${k === (a?.l || 'afaire') ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div><label>Quoi ?<input name="t" maxlength="120" required autocomplete="off" enterkeyhint="done" value="${h(a?.t)}"></label>
     <label>Détail (facultatif)<input name="d" maxlength="300" autocomplete="off" enterkeyhint="done" value="${h(a?.d)}"></label><button class="act fort">${a ? 'Enregistrer' : 'Ajouter'}</button></form>`, 'haut');
   const f = $('form', feuille); f.t.focus();
   f.onsubmit = (ev) => {
-    ev.preventDefault(); const t = f.t.value.trim(), d = f.d.value.trim(), p = perso(); if (!t) { f.t.value = ''; return f.t.focus(); }
-    if (a) p.plus = p.plus.map((z) => z.id === id ? { ...z, t, d } : z); else p.plus.push({ id: 'perso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), l, t, d });
-    if (garder(p)) { feuille.close(); surPlace(); bulle(a ? 'Corrigé' : 'Ajouté'); }
+    ev.preventDefault(); const t = f.t.value.trim(), d = f.d.value.trim(), l = f.elements.l.value, n = id || 'perso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p = perso(); if (!t) { f.t.value = ''; return f.t.focus(); }
+    if (a) p.plus = p.plus.map((z) => z.id === id ? { ...z, l, t, d } : z); else p.plus.push({ id: n, l, t, d });
+    if (garder(p)) { feuille.close(); surPlace(); $(`[data-id="${n}"],[data-oter="${n}"]`)?.closest('.cocher').scrollIntoView({ block: 'center' }); bulle(a ? 'Corrigé' : 'Ajouté'); }
   };
 }
 function oter(id) {
@@ -266,7 +266,7 @@ document.addEventListener('click', (ev) => {
   const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return retour || [...feuille.querySelectorAll('.saisie input')].some((i) => i.value !== i.defaultValue) ? undefined : feuille.close(); if (!c) return; const d = c.dataset;
   if ('film' in d) { if (film) finir(); else lancer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; modif = false; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
   else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) fermer(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf, +d.page || 1);
-  else if ('modif' in d) { modif = !modif; surPlace(); } else if (d.ajouter) saisir(d.ajouter); else if (d.corriger) saisir('', d.corriger); else if (d.oter) oter(d.oter);
+  else if ('modif' in d) { modif = !modif; surPlace(); } else if ('ajouter' in d) saisir(); else if (d.corriger) saisir(d.corriger); else if (d.oter) oter(d.oter);
   else if ('remettre' in d) { if (garder({ ...perso(), moins: [] })) { surPlace(); bulle('Remis'); } }
   else if (d.moi) { moi = d.moi; ecrire('moi', moi); feuille.close(); rendre(false); }
 });

@@ -68,7 +68,8 @@ dialog.vue{height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-a
 
 .ccred{font:500 10.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:.75;margin-top:7px}.pied a{color:inherit}
 /* Liste « À préparer » modifiable */
-.titre{display:flex;align-items:center;justify-content:space-between;gap:12px}.titre .act{flex:none}.ajout{width:100%;margin-top:10px}.remettre{width:100%;margin-top:24px}.vide{padding:16px 0;color:var(--gris)}
+.outils{display:flex;gap:10px;margin-top:14px}.outils .act{flex:1}.remettre{width:100%;margin-top:24px}.vide{padding:16px 0;color:var(--gris)}
 .fixe{cursor:default;gap:8px}.outil{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--pale);color:var(--lien);flex:none}.oter{background:var(--rpale);color:var(--rouge)}
 dialog.haut{margin:0 auto auto;border-radius:0 0 28px 28px;padding:calc(env(safe-area-inset-top) + 22px) 20px 24px}.haut .x{top:calc(env(safe-area-inset-top) + 14px)}
 .saisie{display:grid;gap:16px;margin-top:18px}.saisie label{font-size:15px;font-weight:600}.saisie input{display:block;width:100%;min-height:52px;margin-top:6px;padding:0 14px;border:1px solid var(--gris);border-radius:14px;background:var(--carte);font-size:17px;font-weight:400}
+.choix{display:flex;padding:3px;border-radius:14px;background:var(--pale)}.choix label{flex:1;position:relative}.choix input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0}.choix span{display:grid;place-items:center;min-height:44px;padding:0 6px;border-radius:11px;text-align:center;cursor:pointer}.choix input:checked+span{background:var(--v2);color:#fff}.choix input:focus-visible+span{outline:3px solid var(--or);outline-offset:2px}
