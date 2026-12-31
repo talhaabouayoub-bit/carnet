@@ -21,7 +21,7 @@ const T = {
   boussole: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   carte: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', lire: '<path d="M8 5v14l11-7z"/>', stop: '<path d="M7 7h10v10H7z"/>',
   liste: '<path d="m4 6 1.5 1.5L8 5M4 13l1.5 1.5L8 12M4 20l1.5 1.5L8 19M12 6h8M12 13h8M12 20h8"/>',
-  reglage: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', fermer: '<path d="M6 6l12 12M18 6 6 18"/>', pdf: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  reglage: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', fermer: '<path d="M6 6l12 12M18 6 6 18"/>', envoi: '<path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/>', pdf: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
 };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${T[n] || T.lieu}</svg>`;
 let D, E, moi, onglet = 'now', code, prevenu = false;
@@ -198,16 +198,17 @@ function rendre(haut = true) {
 function voir(id) { if (feuille.open) feuille.close(); onglet = 'voyage'; rendre(); const n = document.getElementById('e-' + id); n?.scrollIntoView({ block: 'center' }); n?.classList.add('flash'); }
 
 const x = `<button class="x" data-fermer aria-label="Fermer">${ic('fermer')}</button>`;
-let veille;
-function ouvrir(html, c = '') { document.body.append($('#bulle')); feuille.className = c; feuille.innerHTML = x + html; if (!feuille.open) feuille.showModal(); feuille.scrollTop = 0; }
+let veille, dernier, retour = null, lecture = null; /* dernier billet vu ; où revenir ; PDF affiché */
+const ranger = () => { lecture?.(); lecture = retour = null; };
+function ouvrir(html, c = '') { ranger(); document.body.append($('#bulle')); feuille.className = c; feuille.innerHTML = x + html; if (!feuille.open) feuille.showModal(); feuille.scrollTop = 0; }
 function billet(id, p = moi) {
-  const b = D.billets.find((y) => y.id === id), v = b.par[p];
+  dernier = [id, p]; const b = D.billets.find((y) => y.id === id), v = b.par[p];
   ouvrir(`<div class="seg">${Object.entries(D.personnes).map(([k, n]) => `<button data-qui="${k}" data-pour="${h(id)}" aria-pressed="${k === p}">${h(n)}</button>`).join('')}</div>
     <p class="sur">${h(b.date)} · ${h(b.nom)}</p><h1>${h(b.de)} → ${h(b.a)}</h1><p class="hd">${h(b.hd)} <span>→ ${h(b.ha)}</span></p>
     ${v.qr ? `<img class="qr" alt="QR code de ${h(D.personnes[p])}" src="${D.fichiers[v.qr]}">` : ''}
     <dl>${v.champs.map(([l, c]) => `<div><dt>${h(l)}</dt><dd>${h(c)}</dd></div>`).join('')}</dl>
     ${b.note ? `<p class="avert">${h(b.note)}</p>` : ''}
-    <div class="acts"><button class="act fort" data-copie="${h(v.code)}">${ic('copie')}Copier le numéro</button>${v.pdf ? `<button class="act" data-pdf="${h(v.pdf)}">${ic('pdf')}Billet original (PDF)</button>` : ''}</div>`, 'blanc');
+    <div class="acts"><button class="act fort" data-copie="${h(v.code)}">${ic('copie')}Copier le numéro</button>${v.pdf ? `<button class="act" data-pdf="${h(v.pdf)}">${ic('billet')}Billet original (PDF)</button>` : ''}</div>`, 'blanc');
   navigator.wakeLock?.request('screen').then((w) => { if (feuille.open) { veille?.release(); veille = w; } else w.release(); }).catch(() => {});
 }
 function taxi(id) {
@@ -220,20 +221,29 @@ function profil() {
     <p class="note">Si l'appli demande le code à la première ouverture, le voici :</p><button class="codeb" data-copie="${h(code)}">${h(code)}${ic('copie')}</button>
     <p class="note">Ce code ouvre tous les billets : ne le donne à personne d'autre.</p><p class="pied">Programme du ${h(D.version)}</p>`);
 }
+/* Le PDF s'ouvre ici ; l'envoi ne part que du bouton. Fermer ramène au billet. */
 async function pdf(n) {
-  const f = D.fichiers[n], o = Uint8Array.from(atob(f.split(',')[1]), (c) => c.charCodeAt(0)), fi = new File([o], n, { type: 'application/pdf' });
-  try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [fi] })) return await navigator.share({ files: [fi] }); } catch (e) { if (e.name === 'AbortError') return; }
-  const u = URL.createObjectURL(fi), a = Object.assign(document.createElement('a'), { href: u, download: n }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  const o = Uint8Array.from(atob(D.fichiers[n].split(',')[1]), (c) => c.charCodeAt(0)), fi = new File([o], n, { type: 'application/pdf' }), partage = navigator.canShare?.({ files: [fi] }), avant = dernier;
+  ouvrir(`<h1>Billet original</h1><div class="pages"><p class="note" role="status">Ouverture du billet…</p></div><div class="envoi"><button class="act fort">${ic(partage ? 'envoi' : 'pdf')}${partage ? 'Envoyer' : 'Télécharger'}</button></div>`, 'blanc vue');
+  retour = () => billet(...avant); const z = $('.pages', feuille); $('.envoi button', feuille).onclick = () => envoyer(fi, partage);
+  const echec = (e) => { console.warn(e); z.innerHTML = '<p class="note" role="alert">Ce PDF ne peut pas être affiché ici. Avec le bouton du bas, ouvre-le dans une autre application de ton téléphone.</p>'; };
+  try { const { afficher } = await import('./lecteur/pages.js'); if (z.isConnected && feuille.open) lecture = afficher(o, z, feuille, echec); } catch (e) { echec(e); }
 }
+async function envoyer(fi, partage) {
+  if (partage) try { return await navigator.share({ files: [fi] }); } catch (e) { if (e.name === 'AbortError') return; }
+  const u = URL.createObjectURL(fi), a = Object.assign(document.createElement('a'), { href: u, download: fi.name }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+const fermer = () => { if (retour) retour(); else feuille.close(); };
 document.addEventListener('click', (ev) => {
-  const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return feuille.close(); if (!c) return; const d = c.dataset;
+  const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return retour ? undefined : feuille.close(); if (!c) return; const d = c.dataset;
   if ('film' in d) { if (film) finir(); else lancer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
-  else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) feuille.close(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf);
+  else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) fermer(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf);
   else if (d.moi) { moi = d.moi; ecrire('moi', moi); feuille.close(); rendre(false); }
 });
 document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('g[role=button]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 document.addEventListener('change', (ev) => { const i = ev.target.dataset?.id; if (i) { ecrire('ok.' + i, ev.target.checked ? '1' : '0'); const y = scrollY; rendre(false); scrollTo(0, y); $(`[data-id="${CSS.escape(i)}"]`)?.focus({ preventScroll: true }); } });
-feuille.addEventListener('close', () => { veille?.release(); veille = null; });
+feuille.addEventListener('cancel', (e) => { if (retour) { e.preventDefault(); fermer(); } });
+feuille.addEventListener('close', () => { ranger(); veille?.release(); veille = null; });
 
 function demander(msg = '') {
   app.className = 'v-code'; app.innerHTML = `<form class="verrou"><img src="icone-192.png" alt="" width="84" height="84"><h1>Carnet de voyage</h1><p>Entre le code reçu avec le lien.</p>
