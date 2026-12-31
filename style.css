@@ -65,3 +65,5 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 0}dt{color:
 dialog.vue{height:100dvh;max-height:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 18px) 10px 0}.vue[open]{display:flex;flex-direction:column}.vue h1{margin:0 8px 16px}.vue .x{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + 10px);right:max(14px,calc(50vw - 266px))}
 .pages{flex:1 0 auto;overflow-x:auto}.pages>.note{text-align:center;padding:28vh 16px}.page{display:block;width:100%;background:#fff;border:1px solid #d9d9d9;text-align:center}.page{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}.page+.page{margin-top:10px}.page canvas{display:block;width:100%;height:100%}.pages.zoom .page{width:220%}
 .envoi{position:sticky;bottom:0;padding:10px 6px calc(env(safe-area-inset-bottom) + 12px);background:#fff}.envoi .act{width:100%}
+
+.ccred{font:500 10.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:.75;margin-top:7px}.pied a{color:inherit}

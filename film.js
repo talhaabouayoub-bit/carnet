@@ -138,12 +138,13 @@ function creer(X) {
         if (t < 8.5) { x = 204 - 90 * k(t, 1.4, 3.6) + 40 * k(t, 5.1, 2.3); const c = k(t, 8.05, .45), sens = -Math.cos(k(t, 4.95, .3) * 3.14); s += venir(...q0, x, y, q, 0, flip(0, 0, G(`rotate(${60 * c * c})`, abattu(0, t, t < 7.4, c > 0)), (sens < 0 ? -1 : 1) * Math.max(.3, Math.abs(sens)))) + (c > 0 ? E(x + 14 * c, y + .8, 11 + 14 * c, 1.8, '#1b3a30', .18) : ''); }
         else { x = 172; s += poussiere(172, y, k(t, 8.5, .7)) + poussiere(188, y, k(t, 8.55, .7)); const l = e(k(t, 11.3, .7)); s += flip(x - 4 * l, y, t < 11.3 ? surLeNez(0, Math.sin(k(t, 9.9, .5) * 3.14)) : assisTriste(0, t, l), -1); }
         return s + crie(x, y - 56, 'PFFF…', Math.max(pop(t, 2.4, 1.3), pop(t, 6, 1.3))) + crie(233, y - 64, '…', Math.max(pop(t, 9.7, 1.4), pop(t, 13.4, 1.6))) + G(`translate(157 ${y - 50}) scale(1.25)`, crie(0, 0, "KHALOUNI N'MOUT !", pop(t, 8.95, 7.6))); } },
-    /* L'ami au volant : on descend, un check, et on s'en va. */
-    s9: { d: 4.6, cam: [116, 1438, 2], legende: () => X.s9[0],
-      f(t) { const y = 1494, P0 = [104, 1400], o = 1 - k(t, 3.9, .5), coup = 1.95, va = t > 2.5, serre = t > 1.5 && t < 2.4, check = { bras: 'check', main: 0, recul: 7 * b(Math.abs(t - coup) / .25) };
-        const qb = e(k(t, .1, .7)), qa = e(k(t, .25, .7)), qc = e(k(t, .4, .7)), xb = 74 + 16 * e(k(t, .8, .6)), xa = 136 - 16 * e(k(t, .9, .55)) + 24 * e(k(t, 2.5, 1.5));
-        let s = venir(...P0, 164 + 8 * e(k(t, 2.7, 1.4)), y, qc, 0, G('', homme(1, { pas: qc < 1 || t > 2.7 ? t : 0 }), o));
-        s += venir(...P0, xb, y, qb, 0, G('', homme(2, serre ? check : t < 1.4 ? { pas: t } : va ? { bras: 'salut', main: Math.sin(t * 14) * 2 } : {}) + casquette, o)) + venir(...P0, xa, y, qa, 0, G('', flip(0, 0, homme(0, serre ? check : t < 1.45 || va ? { pas: t } : {}), va ? 1 : -1), o));
+    /* L'ami au volant : on descend, un check, il repart ; l'avion arrive et on monte dedans, à l'opposé de La Mecque. */
+    s9: { d: 7, cam: [108, 1438, 2], bascule: 4.4, legende: (t) => t < 4.4 ? X.s9[0] : X.s9[1],
+      mobile: (t) => t < 4.4 ? [120 * k(t, 3.5, .9) ** 2, 1 - k(t, 4.05, .35), t > 3.4] : [110 * (1 - e(k(t, 4.4, 1))), k(t, 4.4, .3)],
+      f(t) { const y = 1485, P0 = [104, 1400], AV = [66, 1396], coup = 1.95, va = t > 2.5, serre = t > 1.5 && t < 2.4, check = { bras: 'check', main: 0, recul: 7 * b(Math.abs(t - coup) / .25) }, salut = { bras: 'salut', main: Math.sin(t * 14) * 2 };
+        const qb = e(k(t, .1, .7)), qa = e(k(t, .25, .7)), qc = e(k(t, .4, .7)), xb = 136 - 16 * e(k(t, .8, .6)), xa = 74 + 16 * e(k(t, .9, .55)) - 18 * e(k(t, 2.5, .9)), xc = 46 - 4 * e(k(t, 2.5, .9)), marche = va && t < 3.4, aurevoir = t > 3.4 && t < 4.5;
+        const moi = (x, q, d, o) => { const r = e(k(t, d, .7)), p = r > 0 ? AV : P0; return venir(...p, x, y, q, r, flip(0, 0, homme(o.i, r > 0 || marche || q < 1 ? { pas: t } : aurevoir ? salut : o.pose), r > 0 ? 1 : marche ? -1 : 1)); };
+        let s = moi(xc, qc, 5.9, { i: 1, pose: {} }) + venir(...P0, xb, y, qb, e(k(t, 2.9, .5)), flip(0, 0, homme(2, serre ? check : t < 1.4 || t > 2.9 ? { pas: t } : va ? salut : {}) + casquette, -1)) + moi(xa, qa, 5.6, { i: 0, pose: serre ? check : t < 1.45 ? { pas: t } : {} });
         const z = k(t, coup, .35); if (z > 0 && z < 1) for (let i = 0; i < 6; i++) { const an = i * 1.05 + .5, r1 = 3 + z * 3, r2 = 5 + z * 6; s += G('', L(`M${105 + Math.cos(an) * r1} ${y - 28 + Math.sin(an) * r1}L${105 + Math.cos(an) * r2} ${y - 28 + Math.sin(an) * r2}`, '#c26e4c', 1.3), 1 - z); }
         return s; } },
   };
@@ -159,7 +160,7 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
   fond.append(plan); dessus.setAttribute('viewBox', `0 0 400 ${K.h}`); dessus.setAttribute('class', 'cadre'); dessus.setAttribute('aria-hidden', 'true'); dessus.append(mobile, couche); scene.append(dessus);
   /* Toujours les couleurs du jour : les bonshommes noirs restent lisibles. */
   for (const s of [plan, dessus]) for (const [k1, v] of Object.entries(K.couleurs)) s.style.setProperty('--c-' + k1, v[0]);
-  const leg = div('cleg', scene), pan = div('cpan', scene), med = div('cmed', pan), txt = div('ctxt', pan), ar = div('car', txt), fr = div('cfr', txt), fin = div('cfin', scene, D.fin.titre); ar.dir = 'rtl'; ar.lang = 'ar';
+  const leg = div('cleg', scene), pan = div('cpan', scene), med = div('cmed', pan), txt = div('ctxt', pan), ar = div('car', txt), fr = div('cfr', txt), fin = div('cfin', scene, D.fin.titre); if (X.credit) div('ccred', fin, X.credit); ar.dir = 'rtl'; ar.lang = 'ar';
   const x = document.createElement('button'); x.className = 'cx'; x.dataset.film = ''; x.setAttribute('aria-label', 'Arrêter le film'); x.innerHTML = croix; boite.append(x);
   document.documentElement.classList.add('encine'); x.focus({ preventScroll: true });
   const past = [...plan.querySelectorAll('.past')];
@@ -169,17 +170,19 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
   met(.7, () => ({ n: 0, p: 0, tx: X.debut })); joue(X.debutScene, { n: 0, p: 0 });
   L.forEach((t, n) => { const c = X.trajets[t.id], tx = `${t.jour} · ${types[t.type]} vers ${nom(t.a)}`, va = (d, a, b1) => met(d, (q) => ({ n, p: a + (b1 - a) * adoucir(q), route: true, tx }));
     if (c.avant) joue(c.avant, { n, p: 0 });
-    if (c.voix) { const m = K.reperes[0].f, d = X.voix.d; va(1.4, 0, m); met(1.1, () => ({ n, p: m, route: true, tx: X.repere })); met(d, (q, t1) => ({ n, p: m + (1 - m) * adoucir(q), route: true, tx, tv: t1 - X.voix.avance, pan: Math.min(1, t1 / .35, (d - t1) / .35) }), { voix: true }); }
+    if (c.voix) { const m = K.reperes[0].f, d = X.voix.d; va(1.4, 0, m); met(2, () => ({ n, p: m, route: true, tx: X.repere })); met(d, (q, t1) => ({ n, p: m + (1 - m) * adoucir(q), route: true, tx, tv: t1 - X.voix.avance, pan: Math.min(1, t1 / .35, (d - t1) / .35) }), { voix: true }); }
     else if (c.coupe) { va(c.s, 0, c.coupe); joue(c.pendant, { n, p: c.coupe, route: true }); va(c.s2, c.coupe, 1); } else va(c.s, 0, 1);
     if (c.apres) joue(c.apres, c.voix || c.reste ? { n, p: 1, route: true } : { n: n + 1, p: 0, route: false }); });
   met(1.4, (q) => ({ n: L.length, p: 0, tx: X.fin, leg: 1 - Math.min(1, q * 3), vue: adoucir(q) })); met(3.4, (q) => ({ n: L.length, p: 0, tx: X.fin, leg: 0, vue: 1, fin: Math.min(1, q * 5) }));
   let total = 0; for (const m of M) { m.a = total; total += m.d; } const VX = M.find((m) => m.voix);
+  /* Les sons : doua du voyage à l'aller, talbiya seule au miqat, puis la suite de la doua et celle du retour jusqu'à la fin. */
+  const U = X.douas, S = [{ a: VX.a, d: VX.d, son: X.voix.son }]; if (U) { const a2 = Math.min(VX.a + VX.d + 4.2, total - .8 - U.suite.d - U.retour.d); S.push({ ...U.aller, a: .3 }, { ...U.suite, a: a2 }, { ...U.retour, a: a2 + U.suite.d + .4 }); }
 
   /* Son : débloqué par l'appui sur le bouton ; sans son possible, le film continue. */
-  let ctx = null, tampon = null, source = null, depart = 0, attente = 0, muet = false;
+  let ctx = null, joue1 = null, attente = 0, muet = false, prets = 0;
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    ctx.decodeAudioData(Uint8Array.from(atob(X.voix.son), (c) => c.charCodeAt(0)).buffer).then((b1) => { tampon = b1; }).catch(() => { muet = true; }); } catch { muet = true; }
-  const taire = () => { try { source?.stop(); } catch { /* déjà fini */ } source = null; };
+    for (const c of S) ctx.decodeAudioData(Uint8Array.from(atob(c.son), (x1) => x1.charCodeAt(0)).buffer).then((b1) => { c.tampon = b1; prets++; }).catch(() => { muet = true; }); } catch { muet = true; }
+  const taire = () => { try { joue1?.source.stop(); } catch { /* déjà fini */ } joue1 = null; };
 
   let ligne = -1; const dire = (t) => { const G1 = X.voix.lignes; let i = 0; G1.forEach((l, j) => { if (t >= l[0]) i = j; });
     if (i !== ligne) { ligne = i; ar.textContent = G1[i][1]; fr.textContent = G1[i][2]; for (const n of [ar, fr]) { n.style.transform = ''; const w = n.offsetWidth; n.style.transform = w > 222 ? `translateX(${(222 - w) / 2}px) scale(${222 / w})` : ''; } }
@@ -189,7 +192,7 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
     const marge = parseFloat(getComputedStyle(leg).bottom) + 50, a = poser(f), but = Math.max(0, Math.min(H - G1 + marge, a.y * u - G1 * .47)); y = y === null ? but : y + (but - y) * (1 - Math.exp(-4.2 * dt));
     couche.innerHTML = f.sc ? f.sc.f(f.t) : ''; const w = f.w || 0, v = f.vue || 0; for (const n of past) n.style.opacity = 1 - w;
     const s = f.sc ? (f.sc.saut ? 2.6 * Z.saute(f.t, .6) : 0) + (f.sc.secoue ? 2.2 * f.sc.secoue(f.t) : 0) : 0; if (s) mobile.setAttribute('transform', mobile.getAttribute('transform') + ` translate(0 ${-s})`);
-    const mb = f.sc?.mobile?.(f.t); if (mb) mobile.setAttribute('transform', `translate(${mb[0]} 0) ` + mobile.getAttribute('transform')); mobile.style.opacity = mb ? mb[1] : '';
+    const mb = f.sc?.mobile?.(f.t); if (mb) mobile.setAttribute('transform', `translate(${mb[0]} 0) ` + mobile.getAttribute('transform') + (mb[2] ? ' scale(-1 1)' : '')); mobile.style.opacity = mb ? mb[1] : '';
     let zz = 1, cx = LW / 2, cy = y + G1 / 2;
     if (f.sc) { const c = f.sc.cam; zz = 1 + (c[2] - 1) * w; cx = Math.max(LW / 2 / zz, Math.min(LW - LW / 2 / zz, cx + (c[0] * u - cx) * w)); cy = Math.min(cy + (c[1] * u - cy) * w, H - (G1 / 2 - marge) / zz); }
     let tx = LW / 2 - cx * zz, ty = G1 / 2 - cy * zz;
@@ -198,15 +201,18 @@ export function cinema({ D, plan, poser, nom, types, croix, fini }) {
     if (f.tx !== avantN) { avantN = f.tx; leg.textContent = f.tx; } const pn = f.pan || 0; leg.style.opacity = (f.leg ?? 1) * (1 - pn); pan.style.opacity = pn; fin.style.opacity = f.fin || 0;
     if (pn) { dire(f.tv); med.innerHTML = `<svg viewBox="-32 -62 64 64" width="78" height="78">${[0, 1].map((j) => `<g transform="translate(${j ? 14 : -14} ${7 + Math.sin(T * 2.1 + j) * .9}) rotate(${Math.sin(T * 1.4 + j) * 1.6})">${Z.homme(j, { tenue: 'blanc', bras: 'leve' })}</g>`).join('')}</svg>`; } };
 
-  let T = 0, avant = 0, vif = true;
-  const pas = (ts) => { if (!vif) return; const dt = avant ? Math.min(.1, (ts - avant) / 1000) : 0; avant = ts; const dans = T >= VX.a && T < VX.a + VX.d;
-    if (dans && !muet && !source && tampon && T - VX.a < .5) { source = ctx.createBufferSource(); source.buffer = tampon; source.connect(ctx.destination); depart = ctx.currentTime + .02 - (T - VX.a); source.start(depart + (T - VX.a), T - VX.a); }
-    /* Pendant la voix, c'est elle qui donne l'heure ; si elle est coupée plus d'une seconde, on s'en passe. */
-    if (dans && source) { if (ctx.state === 'running') { attente = 0; T = Math.max(T, VX.a + ctx.currentTime - depart); } else if ((attente += dt) > 1) { taire(); muet = true; } } else T += dt;
+  let T = 0, avant = 0, vif = true, patience = 0;
+  const pas = (ts) => { if (!vif) return; const dt = avant ? Math.min(.1, (ts - avant) / 1000) : 0; avant = ts; const c = S.find((x1) => T >= x1.a && T < x1.a + x1.d);
+    /* On attend un peu que les sons soient prêts, pour ne pas couper le premier mot. */
+    if (T === 0 && !muet && prets < S.length && (patience += dt) < 2) { peins(0, dt); requestAnimationFrame(pas); return; }
+    if (joue1 && joue1.c !== c) taire();
+    if (c && !muet && !joue1 && c.tampon && T - c.a < .5) { const source = ctx.createBufferSource(); source.buffer = c.tampon; source.connect(ctx.destination); joue1 = { c, source, depart: ctx.currentTime + .02 - (T - c.a) }; source.start(ctx.currentTime + .02, T - c.a); }
+    /* Pendant un son, c'est lui qui donne l'heure ; s'il est coupé plus d'une seconde, on s'en passe. */
+    if (joue1) { if (ctx.state === 'running') { attente = 0; T = Math.max(T, c.a + ctx.currentTime - joue1.depart); } else if ((attente += dt) > 1) { taire(); muet = true; } } else T += dt;
     if (T >= total) { fini(); return; } peins(T, dt); requestAnimationFrame(pas); };
   const vu = () => { avant = 0; if (document.hidden) ctx?.suspend(); else ctx?.resume(); }, touche = (e1) => { if (e1.key === 'Escape') fini(); else if (e1.key === 'Tab') { e1.preventDefault(); x.focus(); } };
   document.addEventListener('visibilitychange', vu); document.addEventListener('keydown', touche); requestAnimationFrame(pas);
-  if (window.__essai) window.__essai({ M, total, VX, aller: (t) => { T = t; y = null; peins(t, 0); }, T: () => T, stop: () => { vif = false; }, voix: () => ({ joue: !!source, muet, etat: ctx?.state, duree: tampon?.duration }) });
+  if (window.__essai) window.__essai({ M, total, VX, aller: (t) => { T = t; y = null; peins(t, 0); }, T: () => T, stop: () => { vif = false; }, sons: S, voix: () => ({ joue: joue1 && S.indexOf(joue1.c), muet, etat: ctx?.state, durees: S.map((c) => c.tampon?.duration) }) });
   return () => { vif = false; taire(); ctx?.close().catch(() => {}); if (navigator.audioSession) navigator.audioSession.type = 'auto'; document.removeEventListener('visibilitychange', vu); document.removeEventListener('keydown', touche);
     for (const n of past) n.style.opacity = ''; mobile.style.opacity = ''; plan.append(mobile); hote.append(plan); hote.style.height = ''; document.documentElement.classList.remove('encine'); boite.remove(); };
 }

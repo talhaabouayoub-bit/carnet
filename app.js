@@ -109,7 +109,7 @@ function vueCarte() {
     ${K.reperes.map((r, i) => `<g class="past rep" id="r-${i}" role="button" tabindex="0" data-repere="${i}" aria-label="${h(r.titre)}"><circle r="6.5"/><g transform="translate(${r.dx} ${r.dy})"><rect class="zone" x="-40" y="-20" width="80" height="42"/><rect class="fondp" x="-30" y="-13" width="60" height="26" rx="13"/><text y="4.6">${h(r.nom)}</text></g></g>`).join('')}
     ${K.lieux.map((l, i) => `<g class="num" id="n-${l.id}" transform="translate(${l.n[0]} ${l.n[1]})" aria-hidden="true"><circle class="halo" r="14"/><circle class="rondn" r="13"/><text y="5.2">${i + 1}</text></g>`).join('')}
     <g id="mobile" aria-hidden="true"></g></svg></div>
-    <button class="film" data-film><span class="fi"></span><span class="ft" aria-live="polite"></span></button><p class="pied">Position calculée d'après l'horaire prévu, sans GPS. Touche un lieu ou un trajet pour le détail.</p>`;
+    <button class="film" data-film><span class="fi"></span><span class="ft" aria-live="polite"></span></button><p class="pied">Position calculée d'après l'horaire prévu, sans GPS. Touche un lieu ou un trajet pour le détail.</p>${K.film?.credit ? `<p class="pied"><a href="${h(K.film.creditLien)}" target="_blank" rel="noopener">${h(K.film.credit)}</a></p>` : ''}`;
 }
 const peindre = () => { const s = $('#plan'); if (s) for (const [k, v] of Object.entries(D.carte.couleurs)) s.style.setProperty('--c-' + k, v[nuit.matches ? 1 : 0]); };
 /* Place le véhicule et dore le chemin ; rend sa position dans le dessin. */
