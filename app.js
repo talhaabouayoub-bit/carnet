@@ -208,7 +208,7 @@ function billet(id, p = moi) {
     ${v.qr ? `<img class="qr" alt="QR code de ${h(D.personnes[p])}" src="${D.fichiers[v.qr]}">` : ''}
     <dl>${v.champs.map(([l, c]) => `<div><dt>${h(l)}</dt><dd>${h(c)}</dd></div>`).join('')}</dl>
     ${b.note ? `<p class="avert">${h(b.note)}</p>` : ''}
-    <div class="acts"><button class="act fort" data-copie="${h(v.code)}">${ic('copie')}Copier le numéro</button>${v.pdf ? `<button class="act" data-pdf="${h(v.pdf)}">${ic('billet')}Billet original (PDF)</button>` : ''}</div>`, 'blanc');
+    <div class="acts"><button class="act fort" data-copie="${h(v.code)}">${ic('copie')}Copier le numéro</button>${v.pdf ? `<button class="act" data-pdf="${h(v.pdf)}" data-page="${h(v.page)}">${ic('billet')}Billet original (PDF)</button>` : ''}</div>`, 'blanc');
   navigator.wakeLock?.request('screen').then((w) => { if (feuille.open) { veille?.release(); veille = w; } else w.release(); }).catch(() => {});
 }
 function taxi(id) {
@@ -222,12 +222,12 @@ function profil() {
     <p class="note">Ce code ouvre tous les billets : ne le donne à personne d'autre.</p><p class="pied">Programme du ${h(D.version)}</p>`);
 }
 /* Le PDF s'ouvre ici ; l'envoi ne part que du bouton. Fermer ramène au billet. */
-async function pdf(n) {
+async function pdf(n, page) {
   const o = Uint8Array.from(atob(D.fichiers[n].split(',')[1]), (c) => c.charCodeAt(0)), fi = new File([o], n, { type: 'application/pdf' }), partage = navigator.canShare?.({ files: [fi] }), avant = dernier;
   ouvrir(`<h1>Billet original</h1><div class="pages"><p class="note" role="status">Ouverture du billet…</p></div><div class="envoi"><button class="act fort">${ic(partage ? 'envoi' : 'pdf')}${partage ? 'Envoyer' : 'Télécharger'}</button></div>`, 'blanc vue');
   retour = () => billet(...avant); const z = $('.pages', feuille); $('.envoi button', feuille).onclick = () => envoyer(fi, partage);
   const echec = (e) => { console.warn(e); z.innerHTML = '<p class="note" role="alert">Ce PDF ne peut pas être affiché ici. Avec le bouton du bas, ouvre-le dans une autre application de ton téléphone.</p>'; };
-  try { const { afficher } = await import('./lecteur/pages.js'); if (z.isConnected && feuille.open) lecture = afficher(o, z, feuille, echec); } catch (e) { echec(e); }
+  try { const { afficher } = await import('./lecteur/pages.js'); if (z.isConnected && feuille.open) lecture = afficher(o, z, feuille, echec, page); } catch (e) { echec(e); }
 }
 async function envoyer(fi, partage) {
   if (partage) try { return await navigator.share({ files: [fi] }); } catch (e) { if (e.name === 'AbortError') return; }
@@ -237,7 +237,7 @@ const fermer = () => { if (retour) retour(); else feuille.close(); };
 document.addEventListener('click', (ev) => {
   const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return retour ? undefined : feuille.close(); if (!c) return; const d = c.dataset;
   if ('film' in d) { if (film) finir(); else lancer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
-  else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) fermer(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf);
+  else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) fermer(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf, +d.page || 1);
   else if (d.moi) { moi = d.moi; ecrire('moi', moi); feuille.close(); rendre(false); }
 });
 document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('g[role=button]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });

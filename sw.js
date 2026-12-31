@@ -1,4 +1,4 @@
-const VERSION = 'carnet-ee0f6a9970';
+const VERSION = 'carnet-b0ad50f124';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'film.js', 'coffre.js', 'temps.js', 'contenu.bin', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png',
   ...['pages.js', 'pdf.js', 'pdf-ouvrier.js', 'jbig2.wasm', 'openjpeg.wasm', 'qcms_bg.wasm', 'FoxitSymbol.pfb', 'FoxitDingbats.pfb', 'LiberationSans-Regular.ttf', 'LiberationSans-Bold.ttf', 'LiberationSans-Italic.ttf', 'LiberationSans-BoldItalic.ttf'].map((f) => 'lecteur/' + f)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
