@@ -1,6 +1,7 @@
 import { dechiffrer, normaliser } from './coffre.js';
 import { cinema } from './film.js';
 import { situer, reste } from './temps.js';
+import { composer } from './sauvegarde.js';
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), barre = $('#barre'), feuille = $('#feuille');
 const lire = (k) => { try { return localStorage.getItem('carnet.' + k); } catch { return null; } };
@@ -245,9 +246,17 @@ function taxi(id) {
 }
 function profil() {
   ouvrir(`<h1>Je suis</h1><div class="seg">${Object.entries(D.personnes).map(([k, n]) => `<button data-moi="${k}" aria-pressed="${k === moi}">${h(n)}</button>`).join('')}</div>
+    <h2>Sauvegarder ce voyage</h2><p class="note">Un fichier avec les étapes, les billets, les QR codes et ta liste « À préparer ». Il s'ouvre dans Rihla ou dans Mes Voyages.</p>
+    <button class="act fort" data-sauver>${ic('pdf')}Sauvegarder ce voyage</button><p class="note">Ce fichier n'est pas protégé par le code : il contient tous les numéros de réservation et le code de la porte. Garde-le pour toi.</p>
     <h2>Garder l'appli sur l'écran d'accueil</h2><p class="note"><b>iPhone</b> : dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».<br><b>Android</b> : dans Chrome, menu ⋮, puis « Ajouter à l'écran d'accueil ».</p>
     <p class="note">Si l'appli demande le code à la première ouverture, le voici :</p><button class="codeb" data-copie="${h(code)}">${h(code)}${ic('copie')}</button>
     <p class="note">Ce code ouvre tous les billets : ne le donne à personne d'autre.</p><p class="pied">Programme du ${h(D.version)}</p>`);
+}
+function sauver() {
+  const o = composer(D, { avant: liste('afaire'), soi: liste('valise') }, coche, Date.now()), d = new Date(), deux = (n) => String(n).padStart(2, '0');
+  /* .txt : Android refuse de partager un .json */
+  const fi = new File([JSON.stringify(o)], `${D.titre} - ${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())} ${deux(d.getHours())}h${deux(d.getMinutes())}.txt`, { type: 'text/plain' });
+  return envoyer(fi, navigator.canShare?.({ files: [fi] }));
 }
 /* Le PDF s'ouvre ici ; l'envoi ne part que du bouton. Fermer ramène au billet. */
 async function pdf(n, page) {
@@ -265,7 +274,7 @@ const fermer = () => { if (retour) retour(); else feuille.close(); };
 document.addEventListener('click', (ev) => {
   const c = ev.target.closest('button,[role=button]'); if (ev.target === feuille) return retour || [...feuille.querySelectorAll('.saisie input')].some((i) => i.value !== i.defaultValue) ? undefined : feuille.close(); if (!c) return; const d = c.dataset;
   if ('film' in d) { if (film) finir(); else lancer(); } else if (d.lieu) lieu(d.lieu); else if (d.trajet) trajet(d.trajet); else if (d.repere) repere(d.repere); else if (d.onglet) { onglet = d.onglet; modif = false; rendre(); } else if (d.voir) voir(d.voir); else if (d.billet) billet(d.billet); else if (d.qui) billet(d.pour, d.qui);
-  else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) fermer(); else if ('profil' in d) profil(); else if (d.pdf) pdf(d.pdf, +d.page || 1);
+  else if (d.taxi) taxi(d.taxi); else if (d.copie) copier(d.copie); else if ('fermer' in d) fermer(); else if ('profil' in d) profil(); else if ('sauver' in d) sauver(); else if (d.pdf) pdf(d.pdf, +d.page || 1);
   else if ('modif' in d) { modif = !modif; surPlace(); } else if ('ajouter' in d) saisir(); else if (d.corriger) saisir(d.corriger); else if (d.oter) oter(d.oter);
   else if ('remettre' in d) { if (garder({ ...perso(), moins: [] })) { surPlace(); bulle('Remis'); } }
   else if (d.moi) { moi = d.moi; ecrire('moi', moi); feuille.close(); rendre(false); }
